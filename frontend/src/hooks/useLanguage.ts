@@ -16,7 +16,7 @@ export const useLanguage = () => {
     // Update user preference in backend if authenticated
     if (isAuthenticated && user) {
       try {
-        await api.put(`/users/${user.id}/language`, { language: lang });
+        await api.put('/users/language', { language: lang });
       } catch (error) {
         console.error('Failed to update language preference:', error);
       }

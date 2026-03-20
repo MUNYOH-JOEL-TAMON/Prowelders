@@ -4,6 +4,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Middleware\CorsMiddleware;
 use App\Controllers\AuthController;
+use App\Controllers\UserController;
 
 // Enable error reporting for development
 error_reporting(E_ALL);
@@ -22,6 +23,7 @@ $uri = trim($uri, '/');
 
 // Initialize controllers
 $authController = new AuthController();
+$userController = new UserController();
 
 // Define routes
 $routes = [
@@ -40,7 +42,13 @@ $routes = [
         'api/auth/logout' => [$authController, 'logout'],
         'api/auth/refresh' => [$authController, 'refresh']
     ],
-    'PUT' => [],
+    'PUT' => [
+        'api/users/language' => function() use ($userController) {
+            // Extract user ID from auth token
+            $userData = \App\Middleware\AuthMiddleware::authenticate();
+            $userController->updateLanguage($userData['id']);
+        }
+    ],
     'DELETE' => []
 ];
 
