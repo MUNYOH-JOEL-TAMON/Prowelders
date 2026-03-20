@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom styles */
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Responsive typography utilities */
+.heading-1 {
+  @apply text-2xl md:text-3xl lg:text-4xl font-bold;
+}
+
+.heading-2 {
+  @apply text-xl md:text-2xl lg:text-3xl font-semibold;
+}
+
+.body-text {
+  @apply text-base lg:text-lg;
+}
