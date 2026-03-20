@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Middleware\CorsMiddleware;
+use App\Controllers\AuthController;
 
 // Enable error reporting for development
 error_reporting(E_ALL);
@@ -19,10 +20,26 @@ $method = $_SERVER['REQUEST_METHOD'];
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $uri = trim($uri, '/');
 
-// Basic routing
+// Initialize controllers
+$authController = new AuthController();
+
+// Define routes
 $routes = [
-    'GET' => [],
-    'POST' => [],
+    'GET' => [
+        'api/health' => function() {
+            echo json_encode([
+                'success' => true,
+                'message' => 'ProWelders API is running',
+                'timestamp' => date('Y-m-d H:i:s')
+            ]);
+        }
+    ],
+    'POST' => [
+        'api/auth/register' => [$authController, 'register'],
+        'api/auth/login' => [$authController, 'login'],
+        'api/auth/logout' => [$authController, 'logout'],
+        'api/auth/refresh' => [$authController, 'refresh']
+    ],
     'PUT' => [],
     'DELETE' => []
 ];
@@ -42,7 +59,12 @@ function handleRoute(string $method, string $uri, array $routes): void
     // Check if route exists
     if (isset($routes[$method][$uri])) {
         $handler = $routes[$method][$uri];
-        $handler();
+        
+        if (is_callable($handler)) {
+            $handler();
+        } elseif (is_array($handler) && count($handler) === 2) {
+            call_user_func($handler);
+        }
         return;
     }
     
@@ -53,15 +75,6 @@ function handleRoute(string $method, string $uri, array $routes): void
         'message' => 'Route not found'
     ]);
 }
-
-// Health check endpoint
-$routes['GET']['api/health'] = function() {
-    echo json_encode([
-        'success' => true,
-        'message' => 'ProWelders API is running',
-        'timestamp' => date('Y-m-d H:i:s')
-    ]);
-};
 
 // Handle the request
 handleRoute($method, $uri, $routes);
