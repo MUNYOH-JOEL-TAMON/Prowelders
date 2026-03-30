@@ -2,8 +2,12 @@
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use App\Utils\EnvLoader;
 use App\Middleware\CorsMiddleware;
 use App\Controllers\AuthController;
+
+// Load environment variables
+EnvLoader::load(__DIR__ . '/../.env');
 use App\Controllers\UserController;
 
 // Enable error reporting for development
