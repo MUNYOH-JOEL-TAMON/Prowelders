@@ -5,10 +5,11 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use App\Utils\EnvLoader;
 use App\Middleware\CorsMiddleware;
 use App\Controllers\AuthController;
+use App\Controllers\UserController;
+use App\Controllers\WelderController;
 
 // Load environment variables
 EnvLoader::load(__DIR__ . '/../.env');
-use App\Controllers\UserController;
 
 // Enable error reporting for development
 error_reporting(E_ALL);
@@ -28,6 +29,7 @@ $uri = trim($uri, '/');
 // Initialize controllers
 $authController = new AuthController();
 $userController = new UserController();
+$welderController = new WelderController();
 
 // Define routes
 $routes = [
@@ -38,7 +40,10 @@ $routes = [
                 'message' => 'ProWelders API is running',
                 'timestamp' => date('Y-m-d H:i:s')
             ]);
-        }
+        },
+        'api/welders' => [$welderController, 'index'],
+        'api/welders/user/(\d+)' => [$welderController, 'show'], // just an example if needed
+        'api/welders/(\d+)' => [$welderController, 'show']
     ],
     'POST' => [
         'api/auth/register' => [$authController, 'register'],
@@ -69,15 +74,19 @@ function handleRoute(string $method, string $uri, array $routes): void
     }
     
     // Check if route exists
-    if (isset($routes[$method][$uri])) {
-        $handler = $routes[$method][$uri];
+    foreach ($routes[$method] as $route => $handler) {
+        $pattern = '#^' . str_replace('/', '\/', $route) . '$#';
         
-        if (is_callable($handler)) {
-            $handler();
-        } elseif (is_array($handler) && count($handler) === 2) {
-            call_user_func($handler);
+        if (preg_match($pattern, $uri, $matches)) {
+            array_shift($matches); // Remove full match
+            
+            if (is_callable($handler)) {
+                call_user_func_array($handler, $matches);
+            } elseif (is_array($handler) && count($handler) === 2) {
+                call_user_func_array($handler, $matches);
+            }
+            return;
         }
-        return;
     }
     
     // Route not found

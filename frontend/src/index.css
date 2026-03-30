@@ -1,6 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 /* Custom styles */
 body {
@@ -12,15 +10,44 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Responsive typography utilities */
 .heading-1 {
-  @apply text-2xl md:text-3xl lg:text-4xl font-bold;
+  @apply text-2xl font-bold;
+}
+
+@media (min-width: 768px) {
+  .heading-1 {
+    @apply text-3xl;
+  }
+}
+
+@media (min-width: 1024px) {
+  .heading-1 {
+    @apply text-4xl;
+  }
 }
 
 .heading-2 {
-  @apply text-xl md:text-2xl lg:text-3xl font-semibold;
+  @apply text-xl font-semibold;
+}
+
+@media (min-width: 768px) {
+  .heading-2 {
+    @apply text-2xl;
+  }
+}
+
+@media (min-width: 1024px) {
+  .heading-2 {
+    @apply text-3xl;
+  }
 }
 
 .body-text {
-  @apply text-base lg:text-lg;
+  @apply text-base;
+}
+
+@media (min-width: 1024px) {
+  .body-text {
+    @apply text-lg;
+  }
 }

@@ -54,7 +54,7 @@ const MegaMenu = () => {
             <li key={link.to} className="relative">
               <Link
                 to={link.to}
-                className="text-gray-700 hover:text-primary transition-colors font-medium"
+                className="text-gray-300 hover:text-[#FF8C00] transition-colors font-medium flex items-center h-20 border-b-2 border-transparent hover:border-[#FF8C00]"
               >
                 {link.label}
                 {/* Message badge */}
@@ -91,13 +91,13 @@ const MegaMenu = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/login"
-              className="px-4 py-2 text-gray-700 hover:text-primary transition-colors font-medium"
+              className="px-4 py-2 text-gray-300 hover:text-white transition-colors font-medium"
             >
               {t('nav.login')}
             </Link>
             <Link
               to="/register"
-              className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-orange-600 transition-colors font-medium"
+              className="px-6 py-2 bg-[#FF8C00] text-black hover:bg-white rounded-sm transition-colors font-bold uppercase tracking-wider text-sm"
             >
               {t('nav.register')}
             </Link>
