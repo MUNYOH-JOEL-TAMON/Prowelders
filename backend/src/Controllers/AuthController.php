@@ -137,9 +137,7 @@ class AuthController
             ]
         ], 'Registration successful', 201);
     }
-}
 
-    
     /**
      * User login
      */
