@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import Dashboard from './pages/Dashboard';
+import Marketplace from './pages/Marketplace';
 
 function App() {
   return (
@@ -31,7 +32,7 @@ function App() {
             />
             
             {/* Placeholder routes - will be implemented later */}
-            <Route path="/marketplace" element={<div className="p-8 text-center">Marketplace - Coming Soon</div>} />
+            <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/my-projects" element={<ProtectedRoute allowedRoles={['client']}><div className="p-8 text-center">My Projects - Coming Soon</div></ProtectedRoute>} />
             <Route path="/browse-projects" element={<ProtectedRoute allowedRoles={['welder']}><div className="p-8 text-center">Browse Projects - Coming Soon</div></ProtectedRoute>} />
             <Route path="/my-bids" element={<ProtectedRoute allowedRoles={['welder']}><div className="p-8 text-center">My Bids - Coming Soon</div></ProtectedRoute>} />
