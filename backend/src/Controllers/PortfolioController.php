@@ -27,8 +27,9 @@ class PortfolioController
         $profileId = $stmt->fetchColumn();
 
         if (!$profileId) {
-            Response::error('Welder profile not found.', [], 404);
-            exit;
+            $stmtInsert = $this->db->prepare("INSERT INTO welder_profiles (user_id) VALUES (?)");
+            $stmtInsert->execute([$userId]);
+            $profileId = $this->db->lastInsertId();
         }
 
         return (int)$profileId;

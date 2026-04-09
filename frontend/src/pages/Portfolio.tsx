@@ -3,7 +3,7 @@ import { portfolioService, PortfolioItem } from '../services/portfolioService';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faImage, faLink, faSpinner, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faImage, faLink, faSpinner } from '@fortawesome/free-solid-svg-icons';
 
 const Portfolio = () => {
   const [items, setItems] = useState<PortfolioItem[]>([]);
@@ -105,9 +105,10 @@ const Portfolio = () => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-fade-in relative">
-      
-      <div className="mb-8">
+    <div className="min-h-screen bg-[#111111] font-sans pb-20">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 pt-10 space-y-8 animate-fade-in relative">
+        
+        <div className="mb-8">
         <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Portfolio Management</p>
         <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight text-white mb-2">
           Your Projects
@@ -259,6 +260,7 @@ const Portfolio = () => {
           )}
         </div>
 
+      </div>
       </div>
     </div>
   );

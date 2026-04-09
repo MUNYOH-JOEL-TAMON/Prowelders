@@ -1,13 +1,11 @@
 import { useState, useEffect, FormEvent } from 'react';
-import { useAuth } from '../hooks/useAuth';
-import { profileService, ProfileData } from '../services/profileService';
+import { ProfileData, profileService } from '../services/profileService';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUser, faBriefcase, faMapMarkerAlt, faDollarSign, faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
 
 const Profile = () => {
-  const { user } = useAuth();
   const [data, setData] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -69,8 +67,9 @@ const Profile = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
-      <div className="mb-8">
+    <div className="min-h-screen bg-[#111111] font-sans pb-20">
+      <div className="max-w-4xl mx-auto px-4 md:px-8 pt-10 space-y-8 animate-fade-in">
+        <div className="mb-8">
         <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Settings</p>
         <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight text-white mb-2">
           Your Profile
@@ -246,6 +245,7 @@ const Profile = () => {
           </Button>
         </div>
       </form>
+      </div>
     </div>
   );
 };

@@ -5,7 +5,7 @@ import Footer from '../components/common/Footer';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faMapMarkerAlt, faStar, faBriefcase, 
-  faClock, faShieldCheck, faCar, faCalendarCheck,
+  faClock, faShieldAlt, faCar, faCalendarCheck,
   faEnvelope
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -107,7 +107,7 @@ const WelderProfile = () => {
               <div className="flex flex-wrap items-center gap-3 mb-2">
                 {welder.is_verified === 1 && (
                   <span className="bg-[#FF8C00] text-black text-[10px] font-black px-2.5 py-1 rounded-sm tracking-widest uppercase flex items-center gap-1">
-                    <FontAwesomeIcon icon={faShieldCheck} /> Verified Expert
+                    <FontAwesomeIcon icon={faShieldAlt} /> Verified Expert
                   </span>
                 )}
                 {welder.is_mobile === 1 && (
