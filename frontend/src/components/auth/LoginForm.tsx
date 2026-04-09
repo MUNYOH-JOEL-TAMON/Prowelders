@@ -48,12 +48,16 @@ const LoginForm = () => {
     setIsLoading(true);
 
     try {
-      await login(formData);
+      const user = await login(formData);
       setSuccessMessage('Login successful! Redirecting...');
       
-      // Redirect to dashboard after successful login
+      // Redirect based on role
       setTimeout(() => {
-        navigate('/dashboard');
+        if (user.role === 'client') {
+          navigate('/');
+        } else {
+          navigate('/dashboard');
+        }
       }, 1000);
     } catch (error: any) {
       if (error.response?.data?.errors) {

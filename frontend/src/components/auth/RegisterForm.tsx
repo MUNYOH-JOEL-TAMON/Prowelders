@@ -86,12 +86,16 @@ const RegisterForm = () => {
 
     try {
       const { confirmPassword, ...registerData } = formData;
-      await register(registerData);
+      const user = await register(registerData);
       setSuccessMessage('Registration successful! Redirecting...');
       
-      // Redirect to dashboard after successful registration
+      // Redirect based on role
       setTimeout(() => {
-        navigate('/dashboard');
+        if (user.role === 'client') {
+          navigate('/');
+        } else {
+          navigate('/dashboard');
+        }
       }, 1000);
     } catch (error: any) {
       if (error.response?.data?.errors) {

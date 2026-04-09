@@ -17,8 +17,8 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (data: LoginData) => Promise<void>;
-  register: (data: RegisterData) => Promise<void>;
+  login: (data: LoginData) => Promise<User>;
+  register: (data: RegisterData) => Promise<User>;
   logout: () => Promise<void>;
   refreshToken: () => Promise<void>;
 }
@@ -56,7 +56,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     loadUser();
   }, []);
 
-  const login = async (data: LoginData): Promise<void> => {
+  const login = async (data: LoginData): Promise<User> => {
     try {
       const response = await authService.login(data);
       
@@ -75,13 +75,15 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       // Persist to localStorage for page reloads
       localStorage.setItem('user', JSON.stringify(userData));
       localStorage.setItem('token', response.token);
+      
+      return userData;
     } catch (error) {
       console.error('Login failed:', error);
       throw error;
     }
   };
 
-  const register = async (data: RegisterData): Promise<void> => {
+  const register = async (data: RegisterData): Promise<User> => {
     try {
       const response = await authService.register(data);
       
@@ -100,6 +102,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       // Persist to localStorage
       localStorage.setItem('user', JSON.stringify(userData));
       localStorage.setItem('token', response.token);
+      
+      return userData;
     } catch (error) {
       console.error('Registration failed:', error);
       throw error;

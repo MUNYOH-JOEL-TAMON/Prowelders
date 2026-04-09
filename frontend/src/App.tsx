@@ -9,6 +9,7 @@ import RegisterPage from './pages/RegisterPage';
 import Dashboard from './pages/Dashboard';
 import Marketplace from './pages/Marketplace';
 import Profile from './pages/Profile';
+import WelderProfile from './pages/WelderProfile';
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
             <Route path="/portfolio" element={<ProtectedRoute allowedRoles={['welder']}><div className="p-8 text-center">Portfolio - Coming Soon</div></ProtectedRoute>} />
             <Route path="/messages" element={<ProtectedRoute><div className="p-8 text-center">Messages - Coming Soon</div></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="/welder/:id" element={<ProtectedRoute><WelderProfile /></ProtectedRoute>} />
             
             {/* 404 */}
             <Route path="*" element={<div className="p-8 text-center"><h1 className="text-2xl font-bold">404 - Page Not Found</h1></div>} />
