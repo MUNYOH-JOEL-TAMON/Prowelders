@@ -7,6 +7,7 @@ use App\Middleware\CorsMiddleware;
 use App\Controllers\AuthController;
 use App\Controllers\UserController;
 use App\Controllers\WelderController;
+use App\Controllers\DashboardController;
 
 // Load environment variables
 EnvLoader::load(__DIR__ . '/../.env');
@@ -36,6 +37,7 @@ if (preg_match('#(api/.*)$#', $uri, $m)) {
 $authController = new AuthController();
 $userController = new UserController();
 $welderController = new WelderController();
+$dashboardController = new DashboardController();
 
 // Define routes
 $routes = [
@@ -47,6 +49,7 @@ $routes = [
                 'timestamp' => date('Y-m-d H:i:s')
             ]);
         },
+        'api/dashboard' => [$dashboardController, 'index'],
         'api/welders' => [$welderController, 'index'],
         'api/welders/user/(\d+)' => [$welderController, 'show'], // just an example if needed
         'api/welders/(\d+)' => [$welderController, 'show']
