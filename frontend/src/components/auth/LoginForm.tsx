@@ -67,32 +67,33 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto">
-      <div className="bg-white shadow-lg rounded-lg p-8">
-        <h2 className="text-2xl font-bold text-center mb-6">Login to ProWelders</h2>
+    <div className="w-full max-w-md mx-auto text-white">
+      <div className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/30 transition-all duration-300 shadow-2xl rounded-xl p-8">
+        <h2 className="text-3xl font-extrabold uppercase tracking-wide text-center mb-6">Login to <span className="text-[#FF8C00]">ProWelders</span></h2>
         
         {errors.general && (
-          <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+          <div className="mb-4 p-3 bg-red-500/10 border border-red-500/50 text-red-400 rounded-lg text-sm font-semibold">
             {errors.general}
           </div>
         )}
         
         {successMessage && (
-          <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded">
+          <div className="mb-4 p-3 bg-green-500/10 border border-green-500/50 text-green-400 rounded-lg text-sm font-semibold">
             {successMessage}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <Input
             id="email"
             type="email"
-            label="Email"
+            label="Email Address"
             placeholder="Enter your email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             error={errors.email}
             required
+            className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
           />
 
           <Input
@@ -104,22 +105,23 @@ const LoginForm = () => {
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             error={errors.password}
             required
+            className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
           />
 
           <Button
             type="submit"
             variant="primary"
-            className="w-full"
+            className="w-full mt-2 font-bold uppercase tracking-widest bg-[#FF8C00] text-black hover:bg-white"
             isLoading={isLoading}
           >
-            Login
+            Login Securely
           </Button>
         </form>
 
-        <div className="mt-4 text-center">
-          <p className="text-sm text-gray-600">
+        <div className="mt-6 text-center pt-6 border-t border-[#2A2A2A]">
+          <p className="text-sm text-gray-400 font-medium">
             Don't have an account?{' '}
-            <a href="/register" className="text-primary hover:underline font-medium">
+            <a href="/register" className="text-[#FF8C00] hover:text-white transition-colors uppercase tracking-widest text-xs font-bold ml-1">
               Register here
             </a>
           </p>

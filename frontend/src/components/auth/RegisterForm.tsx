@@ -105,18 +105,18 @@ const RegisterForm = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto">
-      <div className="bg-white shadow-lg rounded-lg p-8">
-        <h2 className="text-2xl font-bold text-center mb-6">Register for ProWelders</h2>
+    <div className="w-full max-w-md mx-auto text-white">
+      <div className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/30 transition-all duration-300 shadow-2xl rounded-xl p-8">
+        <h2 className="text-3xl font-extrabold uppercase tracking-wide text-center mb-6">Register <span className="text-[#FF8C00]">HQ</span></h2>
         
         {errors.general && (
-          <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+          <div className="mb-4 p-3 bg-red-500/10 border border-red-500/50 text-red-400 rounded-lg text-sm font-semibold">
             {errors.general}
           </div>
         )}
         
         {successMessage && (
-          <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded">
+          <div className="mb-4 p-3 bg-green-500/10 border border-green-500/50 text-green-400 rounded-lg text-sm font-semibold">
             {successMessage}
           </div>
         )}
@@ -131,6 +131,7 @@ const RegisterForm = () => {
               value={formData.first_name}
               onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
               error={errors.first_name}
+              className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
               required
             />
 
@@ -142,6 +143,7 @@ const RegisterForm = () => {
               value={formData.last_name}
               onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
               error={errors.last_name}
+              className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
               required
             />
           </div>
@@ -154,6 +156,7 @@ const RegisterForm = () => {
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             error={errors.email}
+            className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
             required
           />
 
@@ -165,6 +168,7 @@ const RegisterForm = () => {
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
             error={errors.phone}
+            className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
           />
 
           <Input
@@ -175,6 +179,7 @@ const RegisterForm = () => {
             value={formData.password}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             error={errors.password}
+            className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
             required
           />
 
@@ -186,33 +191,34 @@ const RegisterForm = () => {
             value={formData.confirmPassword}
             onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
             error={errors.confirmPassword}
+            className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
             required
           />
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-300 mb-2">
               I am a:
             </label>
-            <div className="flex gap-4">
-              <label className="flex items-center">
+            <div className="flex gap-4 text-sm font-medium">
+              <label className="flex items-center cursor-pointer">
                 <input
                   type="radio"
                   name="role"
                   value="client"
                   checked={formData.role === 'client'}
                   onChange={(e) => setFormData({ ...formData, role: e.target.value as 'client' | 'welder' })}
-                  className="mr-2"
+                  className="mr-2 text-[#FF8C00] focus:ring-[#FF8C00] bg-[#111] border-[#333]"
                 />
                 <span>Client (Looking for welders)</span>
               </label>
-              <label className="flex items-center">
+              <label className="flex items-center cursor-pointer">
                 <input
                   type="radio"
                   name="role"
                   value="welder"
                   checked={formData.role === 'welder'}
                   onChange={(e) => setFormData({ ...formData, role: e.target.value as 'client' | 'welder' })}
-                  className="mr-2"
+                  className="mr-2 text-[#FF8C00] focus:ring-[#FF8C00] bg-[#111] border-[#333]"
                 />
                 <span>Welder (Offering services)</span>
               </label>
@@ -222,17 +228,17 @@ const RegisterForm = () => {
           <Button
             type="submit"
             variant="primary"
-            className="w-full"
+            className="w-full mt-4 font-bold uppercase tracking-widest bg-[#FF8C00] text-black hover:bg-white"
             isLoading={isLoading}
           >
-            Register
+            Register Account
           </Button>
         </form>
 
-        <div className="mt-4 text-center">
-          <p className="text-sm text-gray-600">
+        <div className="mt-6 text-center pt-6 border-t border-[#2A2A2A]">
+          <p className="text-sm text-gray-400 font-medium">
             Already have an account?{' '}
-            <a href="/login" className="text-primary hover:underline font-medium">
+            <a href="/login" className="text-[#FF8C00] hover:text-white transition-colors uppercase tracking-widest text-xs font-bold ml-1">
               Login here
             </a>
           </p>
