@@ -50,6 +50,7 @@ $routes = [
             ]);
         },
         'api/dashboard' => [$dashboardController, 'index'],
+        'api/profile' => [$userController, 'getProfile'],
         'api/welders' => [$welderController, 'index'],
         'api/welders/user/(\d+)' => [$welderController, 'show'], // just an example if needed
         'api/welders/(\d+)' => [$welderController, 'show']
@@ -61,6 +62,7 @@ $routes = [
         'api/auth/refresh' => [$authController, 'refresh']
     ],
     'PUT' => [
+        'api/profile' => [$userController, 'updateProfile'],
         'api/users/language' => function() use ($userController) {
             // Extract user ID from auth token
             $userData = \App\Middleware\AuthMiddleware::authenticate();

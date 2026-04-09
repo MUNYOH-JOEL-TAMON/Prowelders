@@ -1,0 +1,253 @@
+import { useState, useEffect, FormEvent } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import { profileService, ProfileData } from '../services/profileService';
+import Input from '../components/common/Input';
+import Button from '../components/common/Button';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faUser, faBriefcase, faMapMarkerAlt, faDollarSign, faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
+
+const Profile = () => {
+  const { user } = useAuth();
+  const [data, setData] = useState<ProfileData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const profileResponse = await profileService.getProfile();
+        setData(profileResponse);
+      } catch (err) {
+        console.error('Failed to load profile', err);
+        setError('Failed to load profile data.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProfile();
+  }, []);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (!data) return;
+    const { name, value } = e.target;
+    setData({ ...data, [name]: value });
+  };
+
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!data) return;
+    
+    setSaving(true);
+    setMessage('');
+    setError('');
+
+    try {
+      await profileService.updateProfile(data);
+      setMessage('Profile updated successfully!');
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err: any) {
+      console.error(err);
+      setError(err.response?.data?.message || 'Failed to update profile.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[50vh] flex flex-col items-center justify-center text-[#FF8C00]">
+        <FontAwesomeIcon icon={faSpinner} spin className="text-4xl mb-4" />
+        <p className="text-sm font-bold uppercase tracking-widest text-[#FF8C00]">Loading Profile...</p>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return <div className="text-red-500 text-center mt-10">Failed to load profile.</div>;
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
+      <div className="mb-8">
+        <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Settings</p>
+        <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight text-white mb-2">
+          Your Profile
+        </h1>
+        <p className="text-gray-400 text-sm">Manage your personal information and preferences.</p>
+      </div>
+
+      {message && (
+         <div className="p-4 bg-green-500/10 border border-green-500/50 text-green-400 rounded-lg text-sm font-semibold">
+           {message}
+         </div>
+      )}
+
+      {error && (
+         <div className="p-4 bg-red-500/10 border border-red-500/50 text-red-400 rounded-lg text-sm font-semibold">
+           {error}
+         </div>
+      )}
+
+      <form onSubmit={handleSave} className="space-y-8">
+        {/* Basic Info Module */}
+        <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl overflow-hidden shadow-xl">
+          <div className="bg-[#151515] px-6 py-4 border-b border-[#2A2A2A] flex items-center gap-3">
+            <FontAwesomeIcon icon={faUser} className="text-[#FF8C00]" />
+            <h2 className="text-lg font-bold uppercase tracking-wide text-white">Basic Information</h2>
+          </div>
+          <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Input
+              id="first_name"
+              name="first_name"
+              label="First Name"
+              value={data.first_name || ''}
+              onChange={handleChange}
+              className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
+              required
+            />
+            <Input
+              id="last_name"
+              name="last_name"
+              label="Last Name"
+              value={data.last_name || ''}
+              onChange={handleChange}
+              className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
+              required
+            />
+            <Input
+              id="email"
+              name="email"
+              label="Email Address"
+              value={data.email || ''}
+              readOnly
+              className="bg-[#111] border-[#333] text-gray-400 opacity-70 cursor-not-allowed"
+            />
+            <Input
+              id="phone"
+              name="phone"
+              label="Phone Number"
+              value={data.phone || ''}
+              onChange={handleChange}
+              className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
+            />
+          </div>
+        </div>
+
+        {/* Welder specific details */}
+        {data.role === 'welder' && (
+          <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl overflow-hidden shadow-xl">
+            <div className="bg-[#151515] px-6 py-4 border-b border-[#2A2A2A] flex items-center gap-3">
+              <FontAwesomeIcon icon={faBriefcase} className="text-[#FF8C00]" />
+              <h2 className="text-lg font-bold uppercase tracking-wide text-white">Professional Details</h2>
+            </div>
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Input
+                id="business_name"
+                name="business_name"
+                label="Business Name"
+                value={data.business_name || ''}
+                onChange={handleChange}
+                className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
+              />
+              
+              <div className="col-span-1 md:col-span-2">
+                <label className="block text-sm font-medium text-gray-300 mb-1">
+                  Bio
+                </label>
+                <textarea
+                  id="bio"
+                  name="bio"
+                  value={data.bio || ''}
+                  onChange={handleChange}
+                  rows={4}
+                  className="w-full px-4 py-2 bg-[#111] border border-[#333] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#FF8C00] focus:border-transparent transition-all"
+                />
+              </div>
+
+              <Input
+                id="years_of_experience"
+                name="years_of_experience"
+                type="number"
+                label="Years of Experience"
+                value={data.years_of_experience || ''}
+                onChange={handleChange}
+                className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
+              />
+
+              <div className="relative">
+                <Input
+                  id="hourly_rate"
+                  name="hourly_rate"
+                  type="number"
+                  step="0.01"
+                  label="Hourly Rate"
+                  value={data.hourly_rate || ''}
+                  onChange={handleChange}
+                  className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00] pl-10"
+                />
+                <FontAwesomeIcon icon={faDollarSign} className="absolute left-4 bottom-[0.8rem] text-gray-400" />
+              </div>
+            </div>
+            
+            <div className="bg-[#151515] px-6 py-4 border-y border-[#2A2A2A] flex items-center gap-3">
+              <FontAwesomeIcon icon={faMapMarkerAlt} className="text-[#FF8C00]" />
+              <h2 className="text-lg font-bold uppercase tracking-wide text-white">Location & Service Area</h2>
+            </div>
+            
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="col-span-1 md:col-span-2">
+                <Input
+                  id="address_line1"
+                  name="address_line1"
+                  label="Address"
+                  value={data.address_line1 || ''}
+                  onChange={handleChange}
+                  className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
+                />
+              </div>
+              <Input
+                id="city"
+                name="city"
+                label="City"
+                value={data.city || ''}
+                onChange={handleChange}
+                className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
+              />
+              <Input
+                id="province"
+                name="province"
+                label="Province/State"
+                value={data.province || ''}
+                onChange={handleChange}
+                className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
+              />
+              <Input
+                id="postal_code"
+                name="postal_code"
+                label="Postal Code"
+                value={data.postal_code || ''}
+                onChange={handleChange}
+                className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-end gap-4 pb-12">
+          <Button
+            type="submit"
+            isLoading={saving}
+            className="flex items-center gap-2 bg-[#FF8C00] text-black hover:bg-white font-bold uppercase tracking-widest shadow-xl shadow-[#FF8C00]/20 transition-all duration-300"
+          >
+            <FontAwesomeIcon icon={faSave} />
+            <span>Save Profile</span>
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default Profile;
