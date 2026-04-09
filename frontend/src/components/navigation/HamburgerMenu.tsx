@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import LanguageToggle from '../common/LanguageToggle';
+import logo from '../../assets/logo.png';
 
 const HamburgerMenu = () => {
   const { t } = useTranslation();
@@ -104,8 +105,8 @@ const HamburgerMenu = () => {
       >
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b">
-            <h2 className="text-lg font-bold text-primary">ProWelders</h2>
+          <div className="flex items-center justify-between p-4 border-b border-[#1A1A1A] bg-[#0D0D0D]">
+            <img src={logo} alt="ProWelders Logo" className="h-10 w-auto object-contain" />
             <button
               onClick={closeMenu}
               className="p-2 text-gray-700 hover:text-primary focus:outline-none"
