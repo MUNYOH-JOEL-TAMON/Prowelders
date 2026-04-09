@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard';
 import Marketplace from './pages/Marketplace';
 import Profile from './pages/Profile';
 import WelderProfile from './pages/WelderProfile';
+import Portfolio from './pages/Portfolio';
 
 function App() {
   return (
@@ -35,10 +36,11 @@ function App() {
             
             {/* Placeholder routes - will be implemented later */}
             <Route path="/marketplace" element={<Marketplace />} />
+            {/* Authenticated Routes */}
             <Route path="/my-projects" element={<ProtectedRoute allowedRoles={['client']}><div className="p-8 text-center">My Projects - Coming Soon</div></ProtectedRoute>} />
-            <Route path="/browse-projects" element={<ProtectedRoute allowedRoles={['welder']}><div className="p-8 text-center">Browse Projects - Coming Soon</div></ProtectedRoute>} />
+            <Route path="/post-project" element={<ProtectedRoute allowedRoles={['client']}><div className="p-8 text-center">Post Project - Coming Soon</div></ProtectedRoute>} />
             <Route path="/my-bids" element={<ProtectedRoute allowedRoles={['welder']}><div className="p-8 text-center">My Bids - Coming Soon</div></ProtectedRoute>} />
-            <Route path="/portfolio" element={<ProtectedRoute allowedRoles={['welder']}><div className="p-8 text-center">Portfolio - Coming Soon</div></ProtectedRoute>} />
+            <Route path="/portfolio" element={<ProtectedRoute allowedRoles={['welder']}><Portfolio /></ProtectedRoute>} />
             <Route path="/messages" element={<ProtectedRoute><div className="p-8 text-center">Messages - Coming Soon</div></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/welder/:id" element={<ProtectedRoute><WelderProfile /></ProtectedRoute>} />
