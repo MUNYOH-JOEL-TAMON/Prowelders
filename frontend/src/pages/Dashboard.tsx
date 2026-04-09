@@ -1,54 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-
-// ─── Mock Data ────────────────────────────────────────────────────────────────
-
-const clientStats = [
-  { label: 'Active Projects', value: '3', icon: '📋', trend: '+1 this week', color: '#FF8C00' },
-  { label: 'Total Spent', value: '$4,280', icon: '💰', trend: '+$320 this month', color: '#22c55e' },
-  { label: 'Welders Hired', value: '7', icon: '🔧', trend: '2 ongoing', color: '#3b82f6' },
-  { label: 'Pending Bids', value: '12', icon: '📩', trend: '5 new today', color: '#a855f7' },
-];
-
-const welderStats = [
-  { label: 'Active Bids', value: '5', icon: '📤', trend: '2 awaiting review', color: '#FF8C00' },
-  { label: 'Jobs Completed', value: '34', icon: '✅', trend: '+3 this month', color: '#22c55e' },
-  { label: 'Total Earned', value: '$12,750', icon: '💵', trend: '+$850 this week', color: '#3b82f6' },
-  { label: 'Profile Views', value: '218', icon: '👁', trend: '+42 this week', color: '#a855f7' },
-];
-
-const adminStats = [
-  { label: 'Total Users', value: '1,482', icon: '👥', trend: '+23 today', color: '#FF8C00' },
-  { label: 'Active Jobs', value: '96', icon: '🔩', trend: '14 pending approval', color: '#22c55e' },
-  { label: 'Revenue (MTD)', value: '$38,500', icon: '📈', trend: '+12% vs last month', color: '#3b82f6' },
-  { label: 'Open Disputes', value: '4', icon: '⚠️', trend: '1 escalated', color: '#ef4444' },
-];
-
-const recentProjects = [
-  { id: 1, title: 'Steel Gate Fabrication', status: 'In Progress', budget: '$850', bids: 6, date: 'Apr 7, 2026' },
-  { id: 2, title: 'Exhaust System Repair', status: 'Completed', budget: '$320', bids: 4, date: 'Apr 3, 2026' },
-  { id: 3, title: 'Custom Railing Installation', status: 'Open', budget: '$1,200', bids: 9, date: 'Apr 9, 2026' },
-];
-
-const recentBids = [
-  { id: 1, project: 'Pipeline Welding — Phase 2', client: 'Torres Industries', amount: '$2,400', status: 'Pending', date: 'Apr 8, 2026' },
-  { id: 2, project: 'Metal Sculpture Framework', client: 'Nova Arts Studio', amount: '$750', status: 'Accepted', date: 'Apr 5, 2026' },
-  { id: 3, project: 'Structural Beam Reinforcement', client: 'BuildRight LLC', amount: '$3,100', status: 'Rejected', date: 'Apr 2, 2026' },
-];
-
-const recentUsers = [
-  { id: 1, name: 'Marcus Webb', role: 'welder', status: 'Active', joined: 'Apr 9, 2026', jobs: 12 },
-  { id: 2, name: 'Alicia Fontaine', role: 'client', status: 'Active', joined: 'Apr 8, 2026', jobs: 3 },
-  { id: 3, name: 'Derek Osei', role: 'welder', status: 'Pending', joined: 'Apr 8, 2026', jobs: 0 },
-  { id: 4, name: 'Sandra Mwamba', role: 'client', status: 'Active', joined: 'Apr 7, 2026', jobs: 1 },
-];
-
-const messages = [
-  { id: 1, from: 'Carlos Reyes', preview: 'Can we push the delivery date to Friday?', time: '10 min ago', unread: true },
-  { id: 2, from: 'BuildRight LLC', preview: 'Your bid has been reviewed. Please check...', time: '1 hr ago', unread: true },
-  { id: 3, from: 'Nova Arts Studio', preview: 'Great work on the framework, thanks!', time: '3 hr ago', unread: false },
-];
+import { dashboardService, DashboardData, DashboardProject, DashboardBid, DashboardUser, DashboardMessage } from '../services/dashboardService';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { 
+  faClipboardList, faSackDollar, faWrench, faEnvelopeOpenText,
+  faPaperPlane, faCircleCheck, faMoneyBillWave, faEye,
+  faUsers, faBolt, faChartLine, faExclamationTriangle,
+  faDoorOpen, faCommentDots, faUser, faHome, faSearch, faPalette, faSpinner
+} from '@fortawesome/free-solid-svg-icons';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -60,6 +20,15 @@ const statusColor: Record<string, string> = {
   'Accepted':    '#22c55e',
   'Rejected':    '#ef4444',
   'Active':      '#22c55e',
+  'draft':       '#888888',
+  'open':        '#3b82f6',
+  'in_progress': '#FF8C00',
+  'completed':   '#22c55e',
+  'cancelled':   '#ef4444',
+  'pending':     '#FF8C00',
+  'accepted':    '#22c55e',
+  'rejected':    '#ef4444',
+  'withdrawn':   '#a855f7',
 };
 
 const StatusBadge = ({ status }: { status: string }) => (
@@ -67,131 +36,231 @@ const StatusBadge = ({ status }: { status: string }) => (
     style={{ color: statusColor[status] ?? '#aaa', borderColor: statusColor[status] ?? '#333' }}
     className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded border"
   >
-    {status}
+    {status.replace('_', ' ')}
   </span>
+);
+
+// ─── Shared components ────────────────────────────────────────────────────────
+
+const StatCard = ({
+  label, value, icon, iconColor, color, trend='',
+}: {
+  label: string; value: string | number; icon: any; iconColor?: string; color: string; trend?: string;
+}) => (
+  <div className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/30 rounded-xl p-5 transition-all duration-300 group cursor-default">
+    <div className="flex items-start justify-between mb-3">
+      <span className="text-2xl" style={{ color: iconColor || '#fff' }}>
+        <FontAwesomeIcon icon={icon} />
+      </span>
+      <div
+        className="w-2 h-2 rounded-full mt-1 opacity-70 group-hover:opacity-100 transition-opacity"
+        style={{ backgroundColor: color }}
+      />
+    </div>
+    <p className="text-3xl font-extrabold text-white">{value}</p>
+    <p className="text-gray-500 text-xs uppercase tracking-widest mt-1 font-semibold">{label}</p>
+    {trend && <p className="text-xs mt-2 font-medium" style={{ color }}>{trend}</p>}
+  </div>
+);
+
+const SectionHeader = ({ title, link }: { title: string; link: string }) => (
+  <div className="flex items-center justify-between">
+    <h2 className="text-lg font-extrabold uppercase tracking-widest text-white">{title}</h2>
+    <Link
+      to={link}
+      className="text-xs font-bold uppercase tracking-widest text-[#FF8C00] hover:text-white transition-colors"
+    >
+      View All →
+    </Link>
+  </div>
+);
+
+const EmptyState = ({ message }: { message: string }) => (
+  <div className="bg-[#1A1A1A] border border-[#2A2A2A] border-dashed rounded-xl p-8 flex items-center justify-center text-center">
+    <div>
+      <FontAwesomeIcon icon={faFolderOpen} className="text-4xl text-gray-600 mb-3" />
+      <p className="text-gray-400 font-bold uppercase tracking-widest text-sm">{message}</p>
+    </div>
+  </div>
+);
+import { faFolderOpen } from '@fortawesome/free-solid-svg-icons';
+
+const MessagesPanel = ({ messages = [] }: { messages?: DashboardMessage[] }) => (
+  <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-5 flex flex-col">
+    <div className="flex items-center justify-between mb-4">
+      <h2 className="text-base font-extrabold uppercase tracking-widest text-white">Messages</h2>
+      <Link to="/messages" className="text-xs font-bold uppercase tracking-widest text-[#FF8C00] hover:text-white transition-colors">
+        Open →
+      </Link>
+    </div>
+    <div className="space-y-4 flex-1">
+      {messages.length === 0 ? (
+        <EmptyState message="No messages yet" />
+      ) : (
+        messages.map((m) => (
+          <div key={m.id} className={`flex gap-3 p-3 rounded-lg transition-colors cursor-pointer ${m.unread ? 'bg-[#222]' : 'hover:bg-[#1e1e1e]'}`}>
+            <div className="w-9 h-9 rounded-full bg-[#FF8C00]/10 border border-[#FF8C00]/30 flex items-center justify-center shrink-0">
+              <span className="text-[#FF8C00] font-bold text-sm">{m.from[0]}</span>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-white text-xs font-bold uppercase tracking-wide truncate">{m.from}</p>
+                {m.unread && <span className="w-2 h-2 rounded-full bg-[#FF8C00] shrink-0" />}
+              </div>
+              <p className="text-gray-400 text-xs mt-0.5 truncate">{m.preview}</p>
+              <p className="text-gray-600 text-xs mt-1">{m.time}</p>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+    <Link
+      to="/messages"
+      className="mt-5 block text-center text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-[#FF8C00] transition-colors border-t border-[#222] pt-4"
+    >
+      View all messages
+    </Link>
+  </div>
 );
 
 // ─── Sub-views ────────────────────────────────────────────────────────────────
 
-const ClientDashboard = ({ firstName }: { firstName: string }) => (
-  <div className="space-y-10">
-    {/* Welcome */}
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div>
-        <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Client Portal</p>
-        <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight">
-          Welcome back, <span className="text-[#FF8C00]">{firstName}</span>
-        </h1>
-        <p className="text-gray-400 mt-2 text-sm">Here's what's happening with your projects.</p>
-      </div>
-      <Link
-        to="/marketplace"
-        className="shrink-0 bg-[#FF8C00] hover:bg-[#E67E00] text-black font-bold text-sm uppercase tracking-widest px-6 py-3 rounded transition-all duration-200"
-      >
-        + Post a Project
-      </Link>
-    </div>
-
-    {/* Stats */}
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      {clientStats.map((s) => (
-        <StatCard key={s.label} {...s} />
-      ))}
-    </div>
-
-    {/* Two-column: projects + messages */}
-    <div className="grid lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2">
-        <SectionHeader title="My Projects" link="/my-projects" />
-        <div className="space-y-3 mt-4">
-          {recentProjects.map((p) => (
-            <div key={p.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
-              <div>
-                <p className="font-bold text-white uppercase tracking-wide text-sm">{p.title}</p>
-                <p className="text-gray-500 text-xs mt-1">{p.date} · {p.bids} bids received</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-[#FF8C00] font-bold text-sm">{p.budget}</span>
-                <StatusBadge status={p.status} />
-              </div>
-            </div>
-          ))}
+const ClientDashboard = ({ firstName, data }: { firstName: string, data: DashboardData }) => {
+  const { stats, recentProjects = [], messages = [] } = data;
+  return (
+    <div className="space-y-10">
+      {/* Welcome */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Client Portal</p>
+          <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight">
+            Welcome back, <span className="text-[#FF8C00]">{firstName}</span>
+          </h1>
+          <p className="text-gray-400 mt-2 text-sm">Here's what's happening with your projects.</p>
         </div>
+        <Link
+          to="/marketplace"
+          className="shrink-0 bg-[#FF8C00] hover:bg-[#E67E00] text-black font-bold text-sm uppercase tracking-widest px-6 py-3 rounded transition-all duration-200"
+        >
+          + Post a Project
+        </Link>
       </div>
 
-      <MessagesPanel />
-    </div>
-  </div>
-);
-
-const WelderDashboard = ({ firstName }: { firstName: string }) => (
-  <div className="space-y-10">
-    {/* Welcome */}
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div>
-        <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Welder Portal</p>
-        <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight">
-          Ready to weld, <span className="text-[#FF8C00]">{firstName}</span>?
-        </h1>
-        <p className="text-gray-400 mt-2 text-sm">Your bids, earnings, and opportunities at a glance.</p>
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard label="Active Projects" value={stats.activeProjects || 0} icon={faClipboardList} iconColor="#FF8C00" color="#FF8C00" />
+        <StatCard label="Total Spent" value={stats.totalSpent || '$0'} icon={faSackDollar} iconColor="#22c55e" color="#22c55e" />
+        <StatCard label="Welders Hired" value={stats.weldersHired || 0} icon={faWrench} iconColor="#3b82f6" color="#3b82f6" />
+        <StatCard label="Pending Bids" value={stats.pendingBids || 0} icon={faEnvelopeOpenText} iconColor="#a855f7" color="#a855f7" />
       </div>
-      <Link
-        to="/browse-projects"
-        className="shrink-0 bg-[#FF8C00] hover:bg-[#E67E00] text-black font-bold text-sm uppercase tracking-widest px-6 py-3 rounded transition-all duration-200"
-      >
-        Browse Projects
-      </Link>
-    </div>
 
-    {/* Stats */}
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      {welderStats.map((s) => (
-        <StatCard key={s.label} {...s} />
-      ))}
-    </div>
-
-    {/* Two-column: bids + messages */}
-    <div className="grid lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2">
-        <SectionHeader title="My Recent Bids" link="/my-bids" />
-        <div className="space-y-3 mt-4">
-          {recentBids.map((b) => (
-            <div key={b.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
-              <div>
-                <p className="font-bold text-white uppercase tracking-wide text-sm">{b.project}</p>
-                <p className="text-gray-500 text-xs mt-1">{b.date} · {b.client}</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-[#FF8C00] font-bold text-sm">{b.amount}</span>
-                <StatusBadge status={b.status} />
-              </div>
-            </div>
-          ))}
+      {/* Two-column: projects + messages */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <SectionHeader title="My Projects" link="/my-projects" />
+          <div className="space-y-3 mt-4">
+            {recentProjects.length === 0 ? (
+              <EmptyState message="No recent projects found" />
+            ) : (
+              recentProjects.map((p) => (
+                <div key={p.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
+                  <div>
+                    <p className="font-bold text-white uppercase tracking-wide text-sm">{p.title}</p>
+                    <p className="text-gray-500 text-xs mt-1">{p.date} · {p.bids} bids received</p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="text-[#FF8C00] font-bold text-sm">{p.budget}</span>
+                    <StatusBadge status={p.status} />
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
+
+        <MessagesPanel messages={messages} />
+      </div>
+    </div>
+  );
+}
+
+const WelderDashboard = ({ firstName, data }: { firstName: string, data: DashboardData }) => {
+  const { stats, recentBids = [], messages = [] } = data;
+  return (
+    <div className="space-y-10">
+      {/* Welcome */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Welder Portal</p>
+          <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight">
+            Ready to weld, <span className="text-[#FF8C00]">{firstName}</span>?
+          </h1>
+          <p className="text-gray-400 mt-2 text-sm">Your bids, earnings, and opportunities at a glance.</p>
+        </div>
+        <Link
+          to="/browse-projects"
+          className="shrink-0 bg-[#FF8C00] hover:bg-[#E67E00] text-black font-bold text-sm uppercase tracking-widest px-6 py-3 rounded transition-all duration-200"
+        >
+          Browse Projects
+        </Link>
       </div>
 
-      <MessagesPanel />
-    </div>
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard label="Active Bids" value={stats.activeBids || 0} icon={faPaperPlane} iconColor="#FF8C00" color="#FF8C00" />
+        <StatCard label="Jobs Completed" value={stats.jobsCompleted || 0} icon={faCircleCheck} iconColor="#22c55e" color="#22c55e" />
+        <StatCard label="Total Earned" value={stats.totalEarned || '$0'} icon={faMoneyBillWave} iconColor="#3b82f6" color="#3b82f6" />
+        <StatCard label="Profile Views" value={stats.profileViews || 0} icon={faEye} iconColor="#a855f7" color="#a855f7" />
+      </div>
 
-    {/* Portfolio CTA */}
-    <div className="bg-[#151515] border-l-4 border-[#FF8C00] p-8 rounded-r-xl relative overflow-hidden">
-      <div className="absolute opacity-10 right-0 top-0 w-64 h-64 bg-[#FF8C00] rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-      <p className="text-xs uppercase tracking-widest text-[#FF8C00] font-semibold mb-2">Stand Out</p>
-      <h2 className="text-2xl font-black uppercase text-white leading-tight max-w-lg relative z-10">
-        Showcase your work and attract more clients
-      </h2>
-      <Link
-        to="/portfolio"
-        className="mt-5 inline-block bg-white text-black font-bold uppercase px-7 py-2.5 rounded-sm hover:bg-[#FF8C00] hover:text-white transition-all duration-200 text-sm tracking-widest relative z-10"
-      >
-        Build Portfolio
-      </Link>
-    </div>
-  </div>
-);
+      {/* Two-column: bids + messages */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <SectionHeader title="My Recent Bids" link="/my-bids" />
+          <div className="space-y-3 mt-4">
+            {recentBids.length === 0 ? (
+              <EmptyState message="No recent bids found" />
+            ) : (
+              recentBids.map((b) => (
+                <div key={b.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
+                  <div>
+                    <p className="font-bold text-white uppercase tracking-wide text-sm">{b.project}</p>
+                    <p className="text-gray-500 text-xs mt-1">{b.date} · {b.client}</p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="text-[#FF8C00] font-bold text-sm">{b.amount}</span>
+                    <StatusBadge status={b.status} />
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
 
-const AdminDashboard = ({ firstName }: { firstName: string }) => {
+        <MessagesPanel messages={messages} />
+      </div>
+
+      {/* Portfolio CTA */}
+      <div className="bg-[#151515] border-l-4 border-[#FF8C00] p-8 rounded-r-xl relative overflow-hidden">
+        <div className="absolute opacity-10 right-0 top-0 w-64 h-64 bg-[#FF8C00] rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+        <p className="text-xs uppercase tracking-widest text-[#FF8C00] font-semibold mb-2">Stand Out</p>
+        <h2 className="text-2xl font-black uppercase text-white leading-tight max-w-lg relative z-10">
+          Showcase your work and attract more clients
+        </h2>
+        <Link
+          to="/portfolio"
+          className="mt-5 inline-block bg-white text-black font-bold uppercase px-7 py-2.5 rounded-sm hover:bg-[#FF8C00] hover:text-white transition-all duration-200 text-sm tracking-widest relative z-10"
+        >
+          Build Portfolio
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+const AdminDashboard = ({ firstName, data }: { firstName: string, data: DashboardData }) => {
   const [activeTab, setActiveTab] = useState<'users' | 'jobs' | 'disputes'>('users');
+  const { stats, recentUsers = [], recentProjects = [] } = data;
 
   return (
     <div className="space-y-10">
@@ -206,9 +275,10 @@ const AdminDashboard = ({ firstName }: { firstName: string }) => {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {adminStats.map((s) => (
-          <StatCard key={s.label} {...s} />
-        ))}
+        <StatCard label="Total Users" value={stats.totalUsers || 0} icon={faUsers} iconColor="#FF8C00" color="#FF8C00" />
+        <StatCard label="Active Jobs" value={stats.activeJobs || 0} icon={faBolt} iconColor="#22c55e" color="#22c55e" />
+        <StatCard label="Revenue" value={stats.revenue || '$0'} icon={faChartLine} iconColor="#3b82f6" color="#3b82f6" />
+        <StatCard label="Open Disputes" value={stats.openDisputes || 0} icon={faExclamationTriangle} iconColor="#ef4444" color="#ef4444" />
       </div>
 
       {/* Tabs */}
@@ -243,27 +313,33 @@ const AdminDashboard = ({ firstName }: { firstName: string }) => {
                 </tr>
               </thead>
               <tbody>
-                {recentUsers.map((u, i) => (
-                  <tr
-                    key={u.id}
-                    className={`border-t border-[#222] hover:bg-[#1e1e1e] transition-colors ${i % 2 === 0 ? '' : 'bg-[#161616]'}`}
-                  >
-                    <td className="px-6 py-4 font-bold text-white uppercase tracking-wide">{u.name}</td>
-                    <td className="px-6 py-4">
-                      <span className={`capitalize text-xs font-semibold px-2 py-0.5 rounded ${u.role === 'welder' ? 'text-[#FF8C00] bg-[#FF8C00]/10' : 'text-[#3b82f6] bg-[#3b82f6]/10'}`}>
-                        {u.role}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4"><StatusBadge status={u.status} /></td>
-                    <td className="px-6 py-4 text-gray-400">{u.joined}</td>
-                    <td className="px-6 py-4 text-gray-300">{u.jobs}</td>
-                    <td className="px-6 py-4">
-                      <button className="text-[#FF8C00] hover:text-white text-xs font-bold uppercase tracking-wider transition-colors">
-                        View
-                      </button>
-                    </td>
+                {recentUsers.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500 text-sm">No users found.</td>
                   </tr>
-                ))}
+                ) : (
+                  recentUsers.map((u, i) => (
+                    <tr
+                      key={u.id}
+                      className={`border-t border-[#222] hover:bg-[#1e1e1e] transition-colors ${i % 2 === 0 ? '' : 'bg-[#161616]'}`}
+                    >
+                      <td className="px-6 py-4 font-bold text-white uppercase tracking-wide">{u.name}</td>
+                      <td className="px-6 py-4">
+                        <span className={`capitalize text-xs font-semibold px-2 py-0.5 rounded ${u.role === 'welder' ? 'text-[#FF8C00] bg-[#FF8C00]/10' : 'text-[#3b82f6] bg-[#3b82f6]/10'}`}>
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4"><StatusBadge status={u.status} /></td>
+                      <td className="px-6 py-4 text-gray-400">{u.joined}</td>
+                      <td className="px-6 py-4 text-gray-300">{u.jobs}</td>
+                      <td className="px-6 py-4">
+                        <button className="text-[#FF8C00] hover:text-white text-xs font-bold uppercase tracking-wider transition-colors">
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -271,29 +347,33 @@ const AdminDashboard = ({ firstName }: { firstName: string }) => {
 
         {activeTab === 'jobs' && (
           <div className="space-y-3">
-            {recentProjects.map((p) => (
-              <div key={p.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
-                <div>
-                  <p className="font-bold text-white uppercase tracking-wide text-sm">{p.title}</p>
-                  <p className="text-gray-500 text-xs mt-1">{p.date} · {p.bids} bids</p>
+            {recentProjects.length === 0 ? (
+              <EmptyState message="No pending jobs found" />
+            ) : (
+              recentProjects.map((p) => (
+                <div key={p.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
+                  <div>
+                    <p className="font-bold text-white uppercase tracking-wide text-sm">{p.title}</p>
+                    <p className="text-gray-500 text-xs mt-1">{p.date} · {p.bids} bids</p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="text-[#FF8C00] font-bold text-sm">{p.budget}</span>
+                    <StatusBadge status={p.status} />
+                    <button className="text-xs font-bold uppercase text-gray-400 hover:text-[#FF8C00] transition-colors tracking-wider">
+                      Manage
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className="text-[#FF8C00] font-bold text-sm">{p.budget}</span>
-                  <StatusBadge status={p.status} />
-                  <button className="text-xs font-bold uppercase text-gray-400 hover:text-[#FF8C00] transition-colors tracking-wider">
-                    Manage
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         )}
 
         {activeTab === 'disputes' && (
           <div className="bg-[#1A1A1A] border border-[#ef4444]/20 rounded-xl p-10 text-center">
-            <span className="text-5xl">⚠️</span>
-            <p className="text-white font-bold uppercase text-lg mt-4 tracking-wide">4 Open Disputes</p>
-            <p className="text-gray-400 text-sm mt-2">1 case has been escalated and requires immediate attention.</p>
+            <span className="text-5xl text-red-500"><FontAwesomeIcon icon={faExclamationTriangle} /></span>
+            <p className="text-white font-bold uppercase text-lg mt-4 tracking-wide">{stats.openDisputes || 0} Open Disputes</p>
+            <p className="text-gray-400 text-sm mt-2">Attention needed for ongoing conflicts.</p>
             <button className="mt-6 bg-[#ef4444] hover:bg-red-600 text-white font-bold text-sm uppercase tracking-widest px-6 py-2.5 rounded transition-all duration-200">
               Review Disputes
             </button>
@@ -304,80 +384,29 @@ const AdminDashboard = ({ firstName }: { firstName: string }) => {
   );
 };
 
-// ─── Shared components ────────────────────────────────────────────────────────
-
-const StatCard = ({
-  label, value, icon, trend, color,
-}: {
-  label: string; value: string; icon: string; trend: string; color: string;
-}) => (
-  <div className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/30 rounded-xl p-5 transition-all duration-300 group cursor-default">
-    <div className="flex items-start justify-between mb-3">
-      <span className="text-2xl">{icon}</span>
-      <div
-        className="w-2 h-2 rounded-full mt-1 opacity-70 group-hover:opacity-100 transition-opacity"
-        style={{ backgroundColor: color }}
-      />
-    </div>
-    <p className="text-3xl font-extrabold text-white">{value}</p>
-    <p className="text-gray-500 text-xs uppercase tracking-widest mt-1 font-semibold">{label}</p>
-    <p className="text-xs mt-2 font-medium" style={{ color }}>{trend}</p>
-  </div>
-);
-
-const SectionHeader = ({ title, link }: { title: string; link: string }) => (
-  <div className="flex items-center justify-between">
-    <h2 className="text-lg font-extrabold uppercase tracking-widest text-white">{title}</h2>
-    <Link
-      to={link}
-      className="text-xs font-bold uppercase tracking-widest text-[#FF8C00] hover:text-white transition-colors"
-    >
-      View All →
-    </Link>
-  </div>
-);
-
-const MessagesPanel = () => (
-  <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-5 flex flex-col">
-    <div className="flex items-center justify-between mb-4">
-      <h2 className="text-base font-extrabold uppercase tracking-widest text-white">Messages</h2>
-      <Link to="/messages" className="text-xs font-bold uppercase tracking-widest text-[#FF8C00] hover:text-white transition-colors">
-        Open →
-      </Link>
-    </div>
-    <div className="space-y-4 flex-1">
-      {messages.map((m) => (
-        <div key={m.id} className={`flex gap-3 p-3 rounded-lg transition-colors cursor-pointer ${m.unread ? 'bg-[#222]' : 'hover:bg-[#1e1e1e]'}`}>
-          <div className="w-9 h-9 rounded-full bg-[#FF8C00]/10 border border-[#FF8C00]/30 flex items-center justify-center shrink-0">
-            <span className="text-[#FF8C00] font-bold text-sm">{m.from[0]}</span>
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-white text-xs font-bold uppercase tracking-wide truncate">{m.from}</p>
-              {m.unread && <span className="w-2 h-2 rounded-full bg-[#FF8C00] shrink-0" />}
-            </div>
-            <p className="text-gray-400 text-xs mt-0.5 truncate">{m.preview}</p>
-            <p className="text-gray-600 text-xs mt-1">{m.time}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-    <Link
-      to="/messages"
-      className="mt-5 block text-center text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-[#FF8C00] transition-colors border-t border-[#222] pt-4"
-    >
-      View all messages
-    </Link>
-  </div>
-);
-
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const role = user?.role ?? 'client';
   const firstName = user?.firstName ?? 'User';
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const result = await dashboardService.getDashboardData();
+        setData(result);
+      } catch (err) {
+        console.error('Failed to load dashboard data', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#111111] text-white font-sans">
@@ -408,29 +437,29 @@ const Dashboard = () => {
 
           {/* Nav links */}
           <nav className="flex-1 p-4 space-y-1">
-            <SidebarLink to="/dashboard" icon="🏠" label="Dashboard" active />
+            <SidebarLink to="/dashboard" icon={faHome} label="Dashboard" active />
             {role === 'client' && (
               <>
-                <SidebarLink to="/my-projects" icon="📋" label="My Projects" />
-                <SidebarLink to="/marketplace" icon="🔍" label="Find Welders" />
+                <SidebarLink to="/my-projects" icon={faClipboardList} label="My Projects" />
+                <SidebarLink to="/marketplace" icon={faSearch} label="Find Welders" />
               </>
             )}
             {role === 'welder' && (
               <>
-                <SidebarLink to="/browse-projects" icon="🔩" label="Browse Projects" />
-                <SidebarLink to="/my-bids" icon="📤" label="My Bids" />
-                <SidebarLink to="/portfolio" icon="🎨" label="Portfolio" />
+                <SidebarLink to="/browse-projects" icon={faWrench} label="Browse Projects" />
+                <SidebarLink to="/my-bids" icon={faPaperPlane} label="My Bids" />
+                <SidebarLink to="/portfolio" icon={faPalette} label="Portfolio" />
               </>
             )}
             {role === 'admin' && (
               <>
-                <SidebarLink to="/users" icon="👥" label="Users" />
-                <SidebarLink to="/jobs" icon="📋" label="Jobs" />
-                <SidebarLink to="/disputes" icon="⚠️" label="Disputes" />
+                <SidebarLink to="/users" icon={faUsers} label="Users" />
+                <SidebarLink to="/jobs" icon={faClipboardList} label="Jobs" />
+                <SidebarLink to="/disputes" icon={faExclamationTriangle} label="Disputes" />
               </>
             )}
-            <SidebarLink to="/messages" icon="💬" label="Messages" />
-            <SidebarLink to="/profile" icon="👤" label="Profile" />
+            <SidebarLink to="/messages" icon={faCommentDots} label="Messages" />
+            <SidebarLink to="/profile" icon={faUser} label="Profile" />
           </nav>
 
           {/* Logout */}
@@ -439,7 +468,7 @@ const Dashboard = () => {
               onClick={logout}
               className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-500 hover:text-[#FF8C00] hover:bg-[#1A1A1A] transition-all duration-200 text-sm font-bold uppercase tracking-widest"
             >
-              <span>🚪</span>
+              <span className="text-base"><FontAwesomeIcon icon={faDoorOpen} /></span>
               <span>Logout</span>
             </button>
           </div>
@@ -448,9 +477,20 @@ const Dashboard = () => {
         {/* Main content */}
         <main className="flex-1 lg:ml-64 px-4 md:px-8 py-10 max-w-none">
           <div className="max-w-6xl mx-auto">
-            {role === 'client' && <ClientDashboard firstName={firstName} />}
-            {role === 'welder' && <WelderDashboard firstName={firstName} />}
-            {role === 'admin'  && <AdminDashboard  firstName={firstName} />}
+            {loading ? (
+              <div className="min-h-[50vh] flex flex-col items-center justify-center text-[#FF8C00]">
+                <FontAwesomeIcon icon={faSpinner} spin className="text-4xl mb-4" />
+                <p className="text-sm font-bold uppercase tracking-widest text-[#FF8C00]">Loading Dashboard...</p>
+              </div>
+            ) : data ? (
+              <>
+                {role === 'client' && <ClientDashboard firstName={firstName} data={data} />}
+                {role === 'welder' && <WelderDashboard firstName={firstName} data={data} />}
+                {role === 'admin'  && <AdminDashboard  firstName={firstName} data={data} />}
+              </>
+            ) : (
+              <EmptyState message="Failed to load dashboard data" />
+            )}
           </div>
         </main>
       </div>
@@ -463,7 +503,7 @@ const Dashboard = () => {
 const SidebarLink = ({
   to, icon, label, active = false,
 }: {
-  to: string; icon: string; label: string; active?: boolean;
+  to: string; icon: any; label: string; active?: boolean;
 }) => (
   <Link
     to={to}
@@ -473,7 +513,7 @@ const SidebarLink = ({
         : 'text-gray-500 hover:text-white hover:bg-[#1A1A1A]'
     }`}
   >
-    <span className="text-base">{icon}</span>
+    <span className="text-base"><FontAwesomeIcon icon={icon} className="w-5" /></span>
     <span>{label}</span>
   </Link>
 );
