@@ -26,6 +26,12 @@ $method = $_SERVER['REQUEST_METHOD'];
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $uri = trim($uri, '/');
 
+// Strip subfolder prefix — keep only from 'api/' onwards
+// This allows the backend to run anywhere under htdocs
+if (preg_match('#(api/.*)$#', $uri, $m)) {
+    $uri = $m[1];
+}
+
 // Initialize controllers
 $authController = new AuthController();
 $userController = new UserController();

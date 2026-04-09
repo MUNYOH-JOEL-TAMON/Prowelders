@@ -73,6 +73,9 @@ class AuthController
             Response::error('Validation failed', ['role' => ['Role must be either client or welder']]);
         }
         
+        // Determine if we're in production (HTTPS) or development (HTTP)
+        $isProduction = ($_ENV['APP_ENV'] ?? 'development') === 'production';
+
         // Hash password with bcrypt cost factor 12
         $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
         
@@ -119,8 +122,8 @@ class AuthController
                 'expires' => $refreshExpiration,
                 'path' => '/',
                 'httponly' => true,
-                'secure' => true,
-                'samesite' => 'Strict'
+                'secure' => $isProduction,
+                'samesite' => $isProduction ? 'Strict' : 'Lax'
             ]
         );
         
@@ -178,6 +181,9 @@ class AuthController
             Response::error('Account is deactivated', [], 403);
         }
         
+        // Determine if we're in production (HTTPS) or development (HTTP)
+        $isProduction = ($_ENV['APP_ENV'] ?? 'development') === 'production';
+
         // Update last login
         $this->userModel->updateLastLogin($user['id']);
         
@@ -203,8 +209,8 @@ class AuthController
                 'expires' => $refreshExpiration,
                 'path' => '/',
                 'httponly' => true,
-                'secure' => true,
-                'samesite' => 'Strict'
+                'secure' => $isProduction,
+                'samesite' => $isProduction ? 'Strict' : 'Lax'
             ]
         );
         

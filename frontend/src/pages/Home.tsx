@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import Footer from '../components/common/Footer';
 
 const welders = [
   {
@@ -37,7 +38,8 @@ const Home = () => {
   const [activeCategory, setActiveCategory] = useState('All Welders');
 
   return (
-    <div className="min-h-screen bg-[#111111] text-white p-6 md:p-12 font-sans">
+    <div className="min-h-screen bg-[#111111] text-white font-sans flex flex-col">
+      <div className="flex-1 p-6 md:p-12">
       <div className="max-w-7xl mx-auto space-y-12">
         
         {/* Header Section */}
@@ -155,6 +157,8 @@ const Home = () => {
         </div>
 
       </div>
+      </div>
+      <Footer />
     </div>
   );
 };
