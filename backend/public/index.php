@@ -9,6 +9,7 @@ use App\Controllers\UserController;
 use App\Controllers\WelderController;
 use App\Controllers\DashboardController;
 use App\Controllers\PortfolioController;
+use App\Controllers\ReviewController;
 
 // Load environment variables
 EnvLoader::load(__DIR__ . '/../.env');
@@ -40,6 +41,7 @@ $userController = new UserController();
 $welderController = new WelderController();
 $dashboardController = new DashboardController();
 $portfolioController = new PortfolioController();
+$reviewController = new ReviewController();
 
 // Define routes
 $routes = [
@@ -63,7 +65,8 @@ $routes = [
         'api/auth/login' => [$authController, 'login'],
         'api/auth/logout' => [$authController, 'logout'],
         'api/auth/refresh' => [$authController, 'refresh'],
-        'api/portfolio' => [$portfolioController, 'store']
+        'api/portfolio' => [$portfolioController, 'store'],
+        'api/welders/(\d+)/reviews' => [$reviewController, 'store']
     ],
     'PUT' => [
         'api/profile' => [$userController, 'updateProfile'],

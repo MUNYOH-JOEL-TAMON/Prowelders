@@ -296,6 +296,10 @@
     "industryExp": "Industry Experience",
     "projects": "Projects",
     "successDelivered": "Successfully Delivered",
-    "msgComingSoon": "Messaging capability is coming soon!"
+    "msgComingSoon": "Messaging capability is coming soon!",
+    "rateExpert": "Rate this Expert",
+    "submitRating": "Submit Rating",
+    "ratingSuccess": "Rating submitted successfully!",
+    "ratingFailed": "Failed to submit rating."
   }
 }

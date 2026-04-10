@@ -296,6 +296,10 @@
     "industryExp": "Expérience dans l'industrie",
     "projects": "Projets",
     "successDelivered": "Livrés avec succès",
-    "msgComingSoon": "La fonction de messagerie sera bientôt disponible !"
+    "msgComingSoon": "La fonction de messagerie sera bientôt disponible !",
+    "rateExpert": "Évaluer cet expert",
+    "submitRating": "Soumettre l'évaluation",
+    "ratingSuccess": "Évaluation soumise avec succès !",
+    "ratingFailed": "Échec de la soumission de l'évaluation."
   }
 }
