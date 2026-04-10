@@ -272,6 +272,30 @@
     "city": "Ville",
     "province": "Province/État",
     "postalCode": "Code postal",
+    "postalCode": "Code postal",
     "saveProfile": "Enregistrer le Profil"
+  },
+  "welder_profile": {
+    "notFoundErr": "Le profil du soudeur est introuvable.",
+    "loading": "Chargement du profil...",
+    "notFoundTitle": "Profil Introuvable",
+    "notFoundDesc": "Ce soudeur a peut-être désactivé son profil.",
+    "backMarketplace": "← Retour au Marché",
+    "verifiedExpert": "Expert Vérifié",
+    "mobileServices": "Services Mobiles",
+    "reviews": "Avis",
+    "standardRate": "Tarif Standard",
+    "hr": "/h",
+    "contactWelder": "Contacter le soudeur",
+    "aboutExpert": "À propos de l'expert",
+    "noBio": "Cet expert n'a pas encore rédigé de biographie.",
+    "specializations": "Spécialisations",
+    "noSpecs": "Aucune méthodologie spécifique répertoriée.",
+    "experienceMetrics": "Indicateurs d'expérience",
+    "years": "Années",
+    "industryExp": "Expérience dans l'industrie",
+    "projects": "Projets",
+    "successDelivered": "Livrés avec succès",
+    "msgComingSoon": "La fonction de messagerie sera bientôt disponible !"
   }
 }

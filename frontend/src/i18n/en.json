@@ -272,6 +272,30 @@
     "city": "City",
     "province": "Province/State",
     "postalCode": "Postal Code",
+    "postalCode": "Postal Code",
     "saveProfile": "Save Profile"
+  },
+  "welder_profile": {
+    "notFoundErr": "Welder profile could not be found.",
+    "loading": "Loading Profile...",
+    "notFoundTitle": "Profile Not Found",
+    "notFoundDesc": "This welder may have disabled their profile.",
+    "backMarketplace": "← Back to Marketplace",
+    "verifiedExpert": "Verified Expert",
+    "mobileServices": "Mobile Services",
+    "reviews": "Reviews",
+    "standardRate": "Standard Rate",
+    "hr": "/hr",
+    "contactWelder": "Contact Welder",
+    "aboutExpert": "About the Expert",
+    "noBio": "This expert hasn't written a biography yet.",
+    "specializations": "Specializations",
+    "noSpecs": "No specific methodologies listed.",
+    "experienceMetrics": "Experience Metrics",
+    "years": "Years",
+    "industryExp": "Industry Experience",
+    "projects": "Projects",
+    "successDelivered": "Successfully Delivered",
+    "msgComingSoon": "Messaging capability is coming soon!"
   }
 }

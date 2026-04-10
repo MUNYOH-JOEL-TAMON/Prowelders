@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '../services/api';
 import Footer from '../components/common/Footer';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -32,6 +33,7 @@ interface WelderDetails {
 }
 
 const WelderProfile = () => {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const [welder, setWelder] = useState<WelderDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -44,7 +46,7 @@ const WelderProfile = () => {
         setWelder(response.data.data.welder);
       } catch (err) {
         console.error(err);
-        setError('Welder profile could not be found.');
+        setError(t('welder_profile.notFoundErr'));
       } finally {
         setLoading(false);
       }
@@ -56,7 +58,7 @@ const WelderProfile = () => {
     return (
       <div className="min-h-screen bg-[#111111] flex flex-col items-center justify-center">
         <div className="w-12 h-12 border-4 border-[#FF8C00] border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-[#FF8C00] font-bold uppercase tracking-widest text-sm">Loading Profile...</p>
+        <p className="text-[#FF8C00] font-bold uppercase tracking-widest text-sm">{t('welder_profile.loading')}</p>
       </div>
     );
   }
@@ -64,10 +66,10 @@ const WelderProfile = () => {
   if (error || !welder) {
     return (
       <div className="min-h-screen bg-[#111111] flex flex-col items-center justify-center text-center px-4">
-        <h2 className="text-3xl font-bold text-white mb-2">Profile Not Found</h2>
-        <p className="text-gray-400 mb-6">{error || 'This welder may have disabled their profile.'}</p>
+        <h2 className="text-3xl font-bold text-white mb-2">{t('welder_profile.notFoundTitle')}</h2>
+        <p className="text-gray-400 mb-6">{error || t('welder_profile.notFoundDesc')}</p>
         <Link to="/marketplace" className="text-[#FF8C00] hover:text-white uppercase font-bold tracking-widest">
-          &larr; Back to Marketplace
+          {t('welder_profile.backMarketplace')}
         </Link>
       </div>
     );
@@ -107,12 +109,12 @@ const WelderProfile = () => {
               <div className="flex flex-wrap items-center gap-3 mb-2">
                 {welder.is_verified === 1 && (
                   <span className="bg-[#FF8C00] text-black text-[10px] font-black px-2.5 py-1 rounded-sm tracking-widest uppercase flex items-center gap-1">
-                    <FontAwesomeIcon icon={faShieldAlt} /> Verified Expert
+                    <FontAwesomeIcon icon={faShieldAlt} /> {t('welder_profile.verifiedExpert')}
                   </span>
                 )}
                 {welder.is_mobile === 1 && (
                   <span className="bg-[#1A1A1A] border border-[#333] text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-sm tracking-widest uppercase flex items-center gap-1">
-                    <FontAwesomeIcon icon={faCar} /> Mobile Services
+                    <FontAwesomeIcon icon={faCar} /> {t('welder_profile.mobileServices')}
                   </span>
                 )}
               </div>
@@ -135,7 +137,7 @@ const WelderProfile = () => {
                 <div className="flex items-center gap-2">
                   <FontAwesomeIcon icon={faStar} className="text-[#FF8C00]" /> 
                   <span className="text-white font-bold">{welder.average_rating ? Number(welder.average_rating).toFixed(1) : '5.0'}</span> 
-                  ({welder.total_reviews} Reviews)
+                  ({welder.total_reviews} {t('welder_profile.reviews')})
                 </div>
               </div>
             </div>
@@ -143,17 +145,17 @@ const WelderProfile = () => {
             {/* Action Box */}
             <div className="w-full md:w-auto flex flex-col gap-4 bg-[#151515] p-6 rounded-xl border border-[#2A2A2A] shadow-lg">
               <div className="text-center md:text-left">
-                <p className="text-xs text-gray-500 uppercase tracking-widest mb-1">Standard Rate</p>
+                <p className="text-xs text-gray-500 uppercase tracking-widest mb-1">{t('welder_profile.standardRate')}</p>
                 <div className="text-3xl font-black text-[#FF8C00]">
-                  ${welder.hourly_rate || 0}<span className="text-sm text-gray-400 font-medium">/hr</span>
+                  ${welder.hourly_rate || 0}<span className="text-sm text-gray-400 font-medium">{t('welder_profile.hr')}</span>
                 </div>
               </div>
               <hr className="border-[#2A2A2A] my-1" />
               <button 
-                onClick={() => alert("Messaging capability is coming soon!")}
+                onClick={() => alert(t('welder_profile.msgComingSoon'))}
                 className="w-full bg-white hover:bg-[#FF8C00] text-black transition-colors font-black uppercase tracking-widest text-sm px-8 py-3.5 rounded-lg flex items-center gap-2 justify-center"
               >
-                <FontAwesomeIcon icon={faEnvelope} /> Contact Welder
+                <FontAwesomeIcon icon={faEnvelope} /> {t('welder_profile.contactWelder')}
               </button>
             </div>
 
@@ -168,16 +170,16 @@ const WelderProfile = () => {
         <div className="flex-1 space-y-8">
           <section className="bg-[#151515] rounded-2xl p-8 border border-[#2A2A2A]">
             <h3 className="text-lg font-bold uppercase tracking-widest text-white mb-4 flex items-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-[#FF8C00]"></span> About the Expert
+              <span className="w-2 h-2 rounded-full bg-[#FF8C00]"></span> {t('welder_profile.aboutExpert')}
             </h3>
             <p className="text-gray-400 leading-relaxed whitespace-pre-line text-sm">
-              {welder.bio || "This expert hasn't written a biography yet."}
+              {welder.bio || t('welder_profile.noBio')}
             </p>
           </section>
 
           <section className="bg-[#151515] rounded-2xl p-8 border border-[#2A2A2A]">
             <h3 className="text-lg font-bold uppercase tracking-widest text-white mb-4 flex items-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-[#FF8C00]"></span> Specializations
+              <span className="w-2 h-2 rounded-full bg-[#FF8C00]"></span> {t('welder_profile.specializations')}
             </h3>
             <div className="flex flex-wrap gap-2">
               {welder.specializations && welder.specializations.length > 0 ? (
@@ -187,7 +189,7 @@ const WelderProfile = () => {
                   </span>
                 ))
               ) : (
-                <p className="text-gray-500 text-sm">No specific methodologies listed.</p>
+                <p className="text-gray-500 text-sm">{t('welder_profile.noSpecs')}</p>
               )}
             </div>
           </section>
@@ -197,7 +199,7 @@ const WelderProfile = () => {
         <div className="w-full md:w-80 space-y-6">
           <div className="bg-[#151515] rounded-2xl p-6 border border-[#2A2A2A]">
             <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-6 border-b border-[#2A2A2A] pb-3">
-              Experience Metrics
+              {t('welder_profile.experienceMetrics')}
             </h3>
             
             <div className="space-y-6">
@@ -206,8 +208,8 @@ const WelderProfile = () => {
                   <FontAwesomeIcon icon={faClock} />
                 </div>
                 <div>
-                  <h4 className="text-white font-bold text-lg leading-tight">{welder.years_of_experience || 0} Years</h4>
-                  <p className="text-gray-500 text-xs uppercase tracking-wider mt-0.5">Industry Experience</p>
+                  <h4 className="text-white font-bold text-lg leading-tight">{welder.years_of_experience || 0} {t('welder_profile.years')}</h4>
+                  <p className="text-gray-500 text-xs uppercase tracking-wider mt-0.5">{t('welder_profile.industryExp')}</p>
                 </div>
               </div>
 
@@ -216,8 +218,8 @@ const WelderProfile = () => {
                   <FontAwesomeIcon icon={faCalendarCheck} />
                 </div>
                 <div>
-                  <h4 className="text-white font-bold text-lg leading-tight">{welder.total_projects_completed || 0} Projects</h4>
-                  <p className="text-gray-500 text-xs uppercase tracking-wider mt-0.5">Successfully Delivered</p>
+                  <h4 className="text-white font-bold text-lg leading-tight">{welder.total_projects_completed || 0} {t('welder_profile.projects')}</h4>
+                  <p className="text-gray-500 text-xs uppercase tracking-wider mt-0.5">{t('welder_profile.successDelivered')}</p>
                 </div>
               </div>
             </div>
