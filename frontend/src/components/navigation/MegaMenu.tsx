@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import LanguageToggle from '../common/LanguageToggle';
-import LanguageToggle from '../common/LanguageToggle';
 const MegaMenu = () => {
   const { t } = useTranslation();
   const { user, isAuthenticated, logout } = useAuth();
