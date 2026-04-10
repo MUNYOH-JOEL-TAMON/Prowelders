@@ -168,9 +168,9 @@ const WelderCardComponent = ({ welder }: { welder: WelderCard }) => {
 
         {/* Rating */}
         <div className="flex items-center gap-2 mb-3">
-          <Stars rating={welder.average_rating} />
-          <span className="text-[#FF8C00] font-bold text-xs">{welder.average_rating.toFixed(1)}</span>
-          <span className="text-gray-600 text-xs">({welder.total_reviews} {t('marketplace.reviews')})</span>
+          <Stars rating={Number(welder.average_rating || 5)} />
+          <span className="text-[#FF8C00] font-bold text-xs">{welder.average_rating ? Number(welder.average_rating).toFixed(1) : '5.0'}</span>
+          <span className="text-gray-600 text-xs">({welder.total_reviews || 0} {t('marketplace.reviews')})</span>
         </div>
 
         {/* Meta info */}
@@ -195,7 +195,7 @@ const WelderCardComponent = ({ welder }: { welder: WelderCard }) => {
         </div>
 
         {/* Specializations */}
-        {welder.specializations.length > 0 && (
+        {welder.specializations && welder.specializations.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">
             {welder.specializations.slice(0, 3).map((s) => (
               <span key={s} className="bg-[#1A1A1A] border border-[#2A2A2A] text-gray-400 text-[10px] px-2 py-0.5 rounded-sm font-medium uppercase tracking-wide">
@@ -283,7 +283,7 @@ const Marketplace = () => {
     .filter((w) => {
       if (showVerifiedOnly && !w.is_verified) return false;
       if (showMobileOnly && !w.is_mobile) return false;
-      if (selectedSpec && !w.specializations.includes(selectedSpec)) return false;
+      if (selectedSpec && !(w.specializations || []).includes(selectedSpec)) return false;
       return true;
     })
     .sort((a, b) => {
