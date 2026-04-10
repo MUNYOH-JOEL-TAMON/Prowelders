@@ -197,12 +197,6 @@ const WelderDashboard = ({ firstName, data }: { firstName: string, data: Dashboa
           </h1>
           <p className="text-gray-400 mt-2 text-sm">Your bids, earnings, and opportunities at a glance.</p>
         </div>
-        <Link
-          to="/browse-projects"
-          className="shrink-0 bg-[#FF8C00] hover:bg-[#E67E00] text-black font-bold text-sm uppercase tracking-widest px-6 py-3 rounded transition-all duration-200"
-        >
-          Browse Projects
-        </Link>
       </div>
 
       {/* Stats */}
@@ -213,31 +207,27 @@ const WelderDashboard = ({ firstName, data }: { firstName: string, data: Dashboa
         <StatCard label="Profile Views" value={stats.profileViews || 0} icon={faEye} iconColor="#a855f7" color="#a855f7" />
       </div>
 
-      {/* Two-column: bids + messages */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <SectionHeader title="My Recent Bids" link="/my-bids" />
-          <div className="space-y-3 mt-4">
-            {recentBids.length === 0 ? (
-              <EmptyState message="No recent bids found" />
-            ) : (
-              recentBids.map((b) => (
-                <div key={b.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
-                  <div>
-                    <p className="font-bold text-white uppercase tracking-wide text-sm">{b.project}</p>
-                    <p className="text-gray-500 text-xs mt-1">{b.date} · {b.client}</p>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <span className="text-[#FF8C00] font-bold text-sm">{b.amount}</span>
-                    <StatusBadge status={b.status} />
-                  </div>
+      {/* Bids */}
+      <div>
+        <SectionHeader title="My Recent Bids" link="/my-bids" />
+        <div className="space-y-3 mt-4">
+          {recentBids.length === 0 ? (
+            <EmptyState message="No recent bids found" />
+          ) : (
+            recentBids.map((b) => (
+              <div key={b.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
+                <div>
+                  <p className="font-bold text-white uppercase tracking-wide text-sm">{b.project}</p>
+                  <p className="text-gray-500 text-xs mt-1">{b.date} · {b.client}</p>
                 </div>
-              ))
-            )}
-          </div>
+                <div className="flex items-center gap-4">
+                  <span className="text-[#FF8C00] font-bold text-sm">{b.amount}</span>
+                  <StatusBadge status={b.status} />
+                </div>
+              </div>
+            ))
+          )}
         </div>
-
-        <MessagesPanel messages={messages} />
       </div>
 
       {/* Portfolio CTA */}
@@ -446,7 +436,6 @@ const Dashboard = () => {
             )}
             {role === 'welder' && (
               <>
-                <SidebarLink to="/browse-projects" icon={faWrench} label="Browse Projects" />
                 <SidebarLink to="/my-bids" icon={faPaperPlane} label="My Bids" />
                 <SidebarLink to="/portfolio" icon={faPalette} label="Portfolio" />
               </>
@@ -458,7 +447,9 @@ const Dashboard = () => {
                 <SidebarLink to="/disputes" icon={faExclamationTriangle} label="Disputes" />
               </>
             )}
-            <SidebarLink to="/messages" icon={faCommentDots} label="Messages" />
+            {role !== 'welder' && (
+              <SidebarLink to="/messages" icon={faCommentDots} label="Messages" />
+            )}
             <SidebarLink to="/profile" icon={faUser} label="Profile" />
           </nav>
 

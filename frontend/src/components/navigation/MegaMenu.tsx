@@ -2,8 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import LanguageToggle from '../common/LanguageToggle';
-import NotificationBell from './NotificationBell';
-
+import LanguageToggle from '../common/LanguageToggle';
 const MegaMenu = () => {
   const { t } = useTranslation();
   const { user, isAuthenticated, logout } = useAuth();
@@ -30,11 +29,7 @@ const MegaMenu = () => {
   // Welder navigation items
   const welderLinks = [
     { to: '/dashboard', label: t('nav.dashboard') },
-    { to: '/browse-projects', label: t('nav.browseProjects') },
     { to: '/my-bids', label: t('nav.myBids') },
-    { to: '/portfolio', label: t('nav.portfolio') },
-    { to: '/messages', label: t('nav.messages') },
-    { to: '/profile', label: t('nav.profile') },
   ];
 
   const getNavigationLinks = () => {
@@ -71,11 +66,6 @@ const MegaMenu = () => {
 
       {/* Right Side Actions */}
       <div className="flex items-center gap-4 ml-auto">
-        {/* Notification Bell (only for authenticated users) */}
-        {isAuthenticated && (
-          <NotificationBell unreadCount={unreadNotifications} />
-        )}
-
         {/* Language Toggle */}
         <LanguageToggle variant="button" />
 

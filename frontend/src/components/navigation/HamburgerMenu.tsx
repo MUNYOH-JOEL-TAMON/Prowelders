@@ -38,11 +38,7 @@ const HamburgerMenu = () => {
   // Welder navigation items
   const welderLinks = [
     { to: '/dashboard', label: t('nav.dashboard') },
-    { to: '/browse-projects', label: t('nav.browseProjects') },
     { to: '/my-bids', label: t('nav.myBids') },
-    { to: '/portfolio', label: t('nav.portfolio') },
-    { to: '/messages', label: t('nav.messages') },
-    { to: '/profile', label: t('nav.profile') },
   ];
 
   const getNavigationLinks = () => {
