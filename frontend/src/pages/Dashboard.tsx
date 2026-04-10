@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import { dashboardService, DashboardData, DashboardMessage } from '../services/dashboardService';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -63,17 +64,19 @@ const StatCard = ({
   </div>
 );
 
-const SectionHeader = ({ title, link }: { title: string; link: string }) => (
+const SectionHeader = ({ title, link }: { title: string; link: string }) => {
+  const { t } = useTranslation();
+  return (
   <div className="flex items-center justify-between">
     <h2 className="text-lg font-extrabold uppercase tracking-widest text-white">{title}</h2>
     <Link
       to={link}
       className="text-xs font-bold uppercase tracking-widest text-[#FF8C00] hover:text-white transition-colors"
     >
-      View All →
+      {t('dashboard.viewAll')}
     </Link>
   </div>
-);
+)};
 
 const EmptyState = ({ message }: { message: string }) => (
   <div className="bg-[#1A1A1A] border border-[#2A2A2A] border-dashed rounded-xl p-8 flex items-center justify-center text-center">
@@ -85,17 +88,19 @@ const EmptyState = ({ message }: { message: string }) => (
 );
 import { faFolderOpen } from '@fortawesome/free-solid-svg-icons';
 
-const MessagesPanel = ({ messages = [] }: { messages?: DashboardMessage[] }) => (
+const MessagesPanel = ({ messages = [] }: { messages?: DashboardMessage[] }) => {
+  const { t } = useTranslation();
+  return (
   <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl p-5 flex flex-col">
     <div className="flex items-center justify-between mb-4">
-      <h2 className="text-base font-extrabold uppercase tracking-widest text-white">Messages</h2>
+      <h2 className="text-base font-extrabold uppercase tracking-widest text-white">{t('dashboard.messages')}</h2>
       <Link to="/messages" className="text-xs font-bold uppercase tracking-widest text-[#FF8C00] hover:text-white transition-colors">
-        Open →
+        {t('dashboard.openMessage')}
       </Link>
     </div>
     <div className="space-y-4 flex-1">
       {messages.length === 0 ? (
-        <EmptyState message="No messages yet" />
+        <EmptyState message={t('dashboard.noMessages')} />
       ) : (
         messages.map((m) => (
           <div key={m.id} className={`flex gap-3 p-3 rounded-lg transition-colors cursor-pointer ${m.unread ? 'bg-[#222]' : 'hover:bg-[#1e1e1e]'}`}>
@@ -118,55 +123,56 @@ const MessagesPanel = ({ messages = [] }: { messages?: DashboardMessage[] }) => 
       to="/messages"
       className="mt-5 block text-center text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-[#FF8C00] transition-colors border-t border-[#222] pt-4"
     >
-      View all messages
+      {t('dashboard.viewAllMessages')}
     </Link>
   </div>
-);
+)};
 
 // ─── Sub-views ────────────────────────────────────────────────────────────────
 
 const ClientDashboard = ({ firstName, data }: { firstName: string, data: DashboardData }) => {
+  const { t } = useTranslation();
   const { stats, recentProjects = [], messages = [] } = data;
   return (
     <div className="space-y-10">
       {/* Welcome */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Client Portal</p>
+          <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">{t('dashboard.clientPortal')}</p>
           <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight">
-            Welcome back, <span className="text-[#FF8C00]">{firstName}</span>
+            {t('dashboard.welcomeClient')} <span className="text-[#FF8C00]">{firstName}</span>
           </h1>
-          <p className="text-gray-400 mt-2 text-sm">Here's what's happening with your projects.</p>
+          <p className="text-gray-400 mt-2 text-sm">{t('dashboard.clientSubtitle')}</p>
         </div>
         <Link
           to="/marketplace"
           className="shrink-0 bg-[#FF8C00] hover:bg-[#E67E00] text-black font-bold text-sm uppercase tracking-widest px-6 py-3 rounded transition-all duration-200"
         >
-          + Post a Project
+          {t('dashboard.postProjectBtn')}
         </Link>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Active Projects" value={stats.activeProjects || 0} icon={faClipboardList} iconColor="#FF8C00" color="#FF8C00" />
-        <StatCard label="Total Spent" value={stats.totalSpent || '$0'} icon={faSackDollar} iconColor="#22c55e" color="#22c55e" />
-        <StatCard label="Welders Hired" value={stats.weldersHired || 0} icon={faWrench} iconColor="#3b82f6" color="#3b82f6" />
-        <StatCard label="Pending Bids" value={stats.pendingBids || 0} icon={faEnvelopeOpenText} iconColor="#a855f7" color="#a855f7" />
+        <StatCard label={t('dashboard.activeProjects')} value={stats.activeProjects || 0} icon={faClipboardList} iconColor="#FF8C00" color="#FF8C00" />
+        <StatCard label={t('dashboard.totalSpent')} value={stats.totalSpent || '$0'} icon={faSackDollar} iconColor="#22c55e" color="#22c55e" />
+        <StatCard label={t('dashboard.weldersHired')} value={stats.weldersHired || 0} icon={faWrench} iconColor="#3b82f6" color="#3b82f6" />
+        <StatCard label={t('dashboard.pendingBids')} value={stats.pendingBids || 0} icon={faEnvelopeOpenText} iconColor="#a855f7" color="#a855f7" />
       </div>
 
       {/* Two-column: projects + messages */}
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <SectionHeader title="My Projects" link="/my-projects" />
+          <SectionHeader title={t('dashboard.myProjects')} link="/my-projects" />
           <div className="space-y-3 mt-4">
             {recentProjects.length === 0 ? (
-              <EmptyState message="No recent projects found" />
+              <EmptyState message={t('dashboard.noProjects')} />
             ) : (
               recentProjects.map((p) => (
                 <div key={p.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
                   <div>
                     <p className="font-bold text-white uppercase tracking-wide text-sm">{p.title}</p>
-                    <p className="text-gray-500 text-xs mt-1">{p.date} · {p.bids} bids received</p>
+                    <p className="text-gray-500 text-xs mt-1">{p.date} · {p.bids} {t('dashboard.bidsReceived')}</p>
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-[#FF8C00] font-bold text-sm">{p.budget}</span>
@@ -185,34 +191,35 @@ const ClientDashboard = ({ firstName, data }: { firstName: string, data: Dashboa
 }
 
 const WelderDashboard = ({ firstName, data }: { firstName: string, data: DashboardData }) => {
+  const { t } = useTranslation();
   const { stats, recentBids = [], messages = [] } = data;
   return (
     <div className="space-y-10">
       {/* Welcome */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Welder Portal</p>
+          <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">{t('dashboard.welderPortal')}</p>
           <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight">
-            Ready to weld, <span className="text-[#FF8C00]">{firstName}</span>?
+            {t('dashboard.welcomeWelder')} <span className="text-[#FF8C00]">{firstName}</span>?
           </h1>
-          <p className="text-gray-400 mt-2 text-sm">Your bids, earnings, and opportunities at a glance.</p>
+          <p className="text-gray-400 mt-2 text-sm">{t('dashboard.welderSubtitle')}</p>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Active Bids" value={stats.activeBids || 0} icon={faPaperPlane} iconColor="#FF8C00" color="#FF8C00" />
-        <StatCard label="Jobs Completed" value={stats.jobsCompleted || 0} icon={faCircleCheck} iconColor="#22c55e" color="#22c55e" />
-        <StatCard label="Total Earned" value={stats.totalEarned || '$0'} icon={faMoneyBillWave} iconColor="#3b82f6" color="#3b82f6" />
-        <StatCard label="Profile Views" value={stats.profileViews || 0} icon={faEye} iconColor="#a855f7" color="#a855f7" />
+        <StatCard label={t('dashboard.activeBids')} value={stats.activeBids || 0} icon={faPaperPlane} iconColor="#FF8C00" color="#FF8C00" />
+        <StatCard label={t('dashboard.jobsCompleted')} value={stats.jobsCompleted || 0} icon={faCircleCheck} iconColor="#22c55e" color="#22c55e" />
+        <StatCard label={t('dashboard.totalEarned')} value={stats.totalEarned || '$0'} icon={faMoneyBillWave} iconColor="#3b82f6" color="#3b82f6" />
+        <StatCard label={t('dashboard.profileViews')} value={stats.profileViews || 0} icon={faEye} iconColor="#a855f7" color="#a855f7" />
       </div>
 
       {/* Bids */}
       <div>
-        <SectionHeader title="My Recent Bids" link="/my-bids" />
+        <SectionHeader title={t('dashboard.myRecentBids')} link="/my-bids" />
         <div className="space-y-3 mt-4">
           {recentBids.length === 0 ? (
-            <EmptyState message="No recent bids found" />
+            <EmptyState message={t('dashboard.noBids')} />
           ) : (
             recentBids.map((b) => (
               <div key={b.id} className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200">
@@ -233,15 +240,15 @@ const WelderDashboard = ({ firstName, data }: { firstName: string, data: Dashboa
       {/* Portfolio CTA */}
       <div className="bg-[#151515] border-l-4 border-[#FF8C00] p-8 rounded-r-xl relative overflow-hidden">
         <div className="absolute opacity-10 right-0 top-0 w-64 h-64 bg-[#FF8C00] rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-        <p className="text-xs uppercase tracking-widest text-[#FF8C00] font-semibold mb-2">Stand Out</p>
+        <p className="text-xs uppercase tracking-widest text-[#FF8C00] font-semibold mb-2">{t('dashboard.standOut')}</p>
         <h2 className="text-2xl font-black uppercase text-white leading-tight max-w-lg relative z-10">
-          Showcase your work and attract more clients
+          {t('dashboard.showcaseWork')}
         </h2>
         <Link
           to="/portfolio"
           className="mt-5 inline-block bg-white text-black font-bold uppercase px-7 py-2.5 rounded-sm hover:bg-[#FF8C00] hover:text-white transition-all duration-200 text-sm tracking-widest relative z-10"
         >
-          Build Portfolio
+          {t('dashboard.buildPortfolio')}
         </Link>
       </div>
     </div>
@@ -249,6 +256,7 @@ const WelderDashboard = ({ firstName, data }: { firstName: string, data: Dashboa
 }
 
 const AdminDashboard = ({ firstName, data }: { firstName: string, data: DashboardData }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'users' | 'jobs' | 'disputes'>('users');
   const { stats, recentUsers = [], recentProjects = [] } = data;
 
@@ -256,19 +264,19 @@ const AdminDashboard = ({ firstName, data }: { firstName: string, data: Dashboar
     <div className="space-y-10">
       {/* Welcome */}
       <div>
-        <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Admin Control Panel</p>
+        <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">{t('dashboard.adminPortal')}</p>
         <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight">
-          Hello, <span className="text-[#FF8C00]">{firstName}</span>
+          {t('dashboard.welcomeAdmin')} <span className="text-[#FF8C00]">{firstName}</span>
         </h1>
-        <p className="text-gray-400 mt-2 text-sm">Platform overview and management.</p>
+        <p className="text-gray-400 mt-2 text-sm">{t('dashboard.adminSubtitle')}</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Users" value={stats.totalUsers || 0} icon={faUsers} iconColor="#FF8C00" color="#FF8C00" />
-        <StatCard label="Active Jobs" value={stats.activeJobs || 0} icon={faBolt} iconColor="#22c55e" color="#22c55e" />
-        <StatCard label="Revenue" value={stats.revenue || '$0'} icon={faChartLine} iconColor="#3b82f6" color="#3b82f6" />
-        <StatCard label="Open Disputes" value={stats.openDisputes || 0} icon={faExclamationTriangle} iconColor="#ef4444" color="#ef4444" />
+        <StatCard label={t('dashboard.totalUsers')} value={stats.totalUsers || 0} icon={faUsers} iconColor="#FF8C00" color="#FF8C00" />
+        <StatCard label={t('dashboard.activeJobs')} value={stats.activeJobs || 0} icon={faBolt} iconColor="#22c55e" color="#22c55e" />
+        <StatCard label={t('dashboard.revenue')} value={stats.revenue || '$0'} icon={faChartLine} iconColor="#3b82f6" color="#3b82f6" />
+        <StatCard label={t('dashboard.openDisputes')} value={stats.openDisputes || 0} icon={faExclamationTriangle} iconColor="#ef4444" color="#ef4444" />
       </div>
 
       {/* Tabs */}
@@ -284,7 +292,7 @@ const AdminDashboard = ({ firstName, data }: { firstName: string, data: Dashboar
                   : 'border-transparent text-gray-500 hover:text-gray-300'
               }`}
             >
-              {tab}
+              {t(`dashboard.${tab}`)}
             </button>
           ))}
         </div>
@@ -305,7 +313,7 @@ const AdminDashboard = ({ firstName, data }: { firstName: string, data: Dashboar
               <tbody>
                 {recentUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500 text-sm">No users found.</td>
+                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500 text-sm">{t('dashboard.noUsers')}</td>
                   </tr>
                 ) : (
                   recentUsers.map((u, i) => (
@@ -362,10 +370,10 @@ const AdminDashboard = ({ firstName, data }: { firstName: string, data: Dashboar
         {activeTab === 'disputes' && (
           <div className="bg-[#1A1A1A] border border-[#ef4444]/20 rounded-xl p-10 text-center">
             <span className="text-5xl text-red-500"><FontAwesomeIcon icon={faExclamationTriangle} /></span>
-            <p className="text-white font-bold uppercase text-lg mt-4 tracking-wide">{stats.openDisputes || 0} Open Disputes</p>
+            <p className="text-white font-bold uppercase text-lg mt-4 tracking-wide">{stats.openDisputes || 0} {t('dashboard.openDisputes')}</p>
             <p className="text-gray-400 text-sm mt-2">Attention needed for ongoing conflicts.</p>
             <button className="mt-6 bg-[#ef4444] hover:bg-red-600 text-white font-bold text-sm uppercase tracking-widest px-6 py-2.5 rounded transition-all duration-200">
-              Review Disputes
+              {t('dashboard.reviewDisputes')}
             </button>
           </div>
         )}
@@ -377,6 +385,7 @@ const AdminDashboard = ({ firstName, data }: { firstName: string, data: Dashboar
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 const Dashboard = () => {
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -471,7 +480,7 @@ const Dashboard = () => {
             {loading ? (
               <div className="min-h-[50vh] flex flex-col items-center justify-center text-[#FF8C00]">
                 <FontAwesomeIcon icon={faSpinner} spin className="text-4xl mb-4" />
-                <p className="text-sm font-bold uppercase tracking-widest text-[#FF8C00]">Loading Dashboard...</p>
+                <p className="text-sm font-bold uppercase tracking-widest text-[#FF8C00]">{t('dashboard.loading')}</p>
               </div>
             ) : data ? (
               <>
@@ -480,7 +489,7 @@ const Dashboard = () => {
                 {role === 'admin'  && <AdminDashboard  firstName={firstName} data={data} />}
               </>
             ) : (
-              <EmptyState message="Failed to load dashboard data" />
+              <EmptyState message={t('dashboard.failed')} />
             )}
           </div>
         </main>

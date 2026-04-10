@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Footer from '../components/common/Footer';
 import api from '../services/api';
 
@@ -88,12 +89,12 @@ const ALL_SPECIALIZATIONS = [
   'Structural Welding', 'Automotive Welding', 'Artistic Welding',
 ];
 
-const SORT_OPTIONS = [
-  { value: 'rating', label: 'Highest Rated' },
-  { value: 'reviews', label: 'Most Reviewed' },
-  { value: 'rate_asc', label: 'Rate: Low → High' },
-  { value: 'rate_desc', label: 'Rate: High → Low' },
-  { value: 'experience', label: 'Most Experienced' },
+const getSortOptions = (t: any) => [
+  { value: 'rating', label: t('marketplace.highestRated') },
+  { value: 'reviews', label: t('marketplace.mostReviewed') },
+  { value: 'rate_asc', label: t('marketplace.rateAsc') },
+  { value: 'rate_desc', label: t('marketplace.rateDesc') },
+  { value: 'experience', label: t('marketplace.mostExperienced') },
 ];
 
 // ─── Star Rating ───────────────────────────────────────────────────────────────
@@ -110,6 +111,7 @@ const Stars = ({ rating }: { rating: number }) => (
 
 // ─── Welder Card ──────────────────────────────────────────────────────────────
 const WelderCardComponent = ({ welder }: { welder: WelderCard }) => {
+  const { t } = useTranslation();
   const name = `${welder.first_name} ${welder.last_name}`.toUpperCase();
   const displayName = welder.business_name || name;
   const location = [welder.city, welder.province].filter(Boolean).join(', ');
@@ -136,12 +138,12 @@ const WelderCardComponent = ({ welder }: { welder: WelderCard }) => {
           {welder.is_verified && (
             <span className="flex items-center gap-1 bg-[#FF8C00] text-black text-[10px] font-black px-2.5 py-1 rounded-sm tracking-widest uppercase">
               <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-              Verified
+              {t('marketplace.verified')}
             </span>
           )}
           {welder.is_mobile && (
             <span className="bg-[#1A1A1A]/90 border border-[#333] text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-sm tracking-widest uppercase">
-              Mobile
+              {t('marketplace.mobile')}
             </span>
           )}
         </div>
@@ -168,7 +170,7 @@ const WelderCardComponent = ({ welder }: { welder: WelderCard }) => {
         <div className="flex items-center gap-2 mb-3">
           <Stars rating={welder.average_rating} />
           <span className="text-[#FF8C00] font-bold text-xs">{welder.average_rating.toFixed(1)}</span>
-          <span className="text-gray-600 text-xs">({welder.total_reviews} reviews)</span>
+          <span className="text-gray-600 text-xs">({welder.total_reviews} {t('marketplace.reviews')})</span>
         </div>
 
         {/* Meta info */}
@@ -187,7 +189,7 @@ const WelderCardComponent = ({ welder }: { welder: WelderCard }) => {
               <svg className="w-3.5 h-3.5 text-[#FF8C00] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
-              {welder.years_of_experience} yrs experience · {welder.total_projects_completed} projects
+              {welder.years_of_experience} {t('marketplace.yrsExperience')} · {welder.total_projects_completed} {t('marketplace.projects')}
             </div>
           )}
         </div>
@@ -221,7 +223,7 @@ const WelderCardComponent = ({ welder }: { welder: WelderCard }) => {
             to={`/welder/${welder.id}`}
             className="flex items-center justify-between w-full text-[#FF8C00] hover:text-white text-xs font-bold uppercase tracking-widest group/btn transition-colors"
           >
-            <span>View Profile</span>
+            <span>{t('marketplace.viewProfile')}</span>
             <svg className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
@@ -234,6 +236,7 @@ const WelderCardComponent = ({ welder }: { welder: WelderCard }) => {
 
 // ─── Marketplace Page ─────────────────────────────────────────────────────────
 const Marketplace = () => {
+  const { t } = useTranslation();
   const [welders, setWelders] = useState<WelderCard[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [usingMock, setUsingMock] = useState(false);
@@ -304,14 +307,13 @@ const Marketplace = () => {
         <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-[#FF8C00]/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-6 md:px-12 py-14 relative z-10">
-          <p className="text-[#FF8C00] text-xs font-bold tracking-[0.3em] uppercase mb-3">ProWelders Marketplace</p>
+          <p className="text-[#FF8C00] text-xs font-bold tracking-[0.3em] uppercase mb-3">{t('marketplace.titleBadge')}</p>
           <h1 className="text-4xl md:text-5xl font-black uppercase leading-tight mb-4">
-            FIND YOUR PERFECT<br />
-            <span className="text-[#FF8C00]">WELDING EXPERT</span>
+            {t('marketplace.titlePart1')}<br />
+            <span className="text-[#FF8C00]">{t('marketplace.titlePart2')}</span>
           </h1>
           <p className="text-gray-400 max-w-xl text-sm leading-relaxed mb-8">
-            Browse verified welding professionals for TIG, MIG, structural, pipe welding and more.
-            Compare rates, read reviews, and hire with confidence.
+            {t('marketplace.description')}
           </p>
 
           {/* Search bar */}
@@ -326,7 +328,7 @@ const Marketplace = () => {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                placeholder="Search by name, skill, or city..."
+                placeholder={t('marketplace.searchPlaceholder')}
                 className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white placeholder-gray-600 pl-11 pr-4 py-3.5 rounded-lg focus:outline-none focus:border-[#FF8C00] transition-colors text-sm"
               />
             </div>
@@ -335,7 +337,7 @@ const Marketplace = () => {
               onClick={handleSearch}
               className="bg-[#FF8C00] hover:bg-[#E67E00] text-black font-black uppercase tracking-widest text-sm px-8 py-3.5 rounded-lg transition-colors flex-shrink-0"
             >
-              Search
+              {t('marketplace.searchBtn')}
             </button>
           </div>
 
@@ -371,7 +373,7 @@ const Marketplace = () => {
                 <svg className="w-4 h-4 text-[#FF8C00]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
-                Filters
+                {t('marketplace.filters')}
               </h2>
               <button
                 onClick={() => {
@@ -380,27 +382,27 @@ const Marketplace = () => {
                 }}
                 className="text-gray-600 hover:text-[#FF8C00] text-xs transition-colors"
               >
-                Reset all
+                {t('marketplace.resetAll')}
               </button>
             </div>
 
             {/* Sort */}
             <div>
-              <label className="block text-gray-500 text-xs uppercase tracking-widest mb-2">Sort By</label>
+              <label className="block text-gray-500 text-xs uppercase tracking-widest mb-2">{t('marketplace.sortBy')}</label>
               <select
                 id="marketplace-sort"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="w-full bg-[#1A1A1A] border border-[#2A2A2A] text-white text-sm px-3 py-2.5 rounded-lg focus:outline-none focus:border-[#FF8C00] transition-colors"
               >
-                {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {getSortOptions(t).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </div>
 
             {/* Max hourly rate */}
             <div>
               <label className="block text-gray-500 text-xs uppercase tracking-widest mb-2">
-                Max Rate: {maxRate ? `$${maxRate}/hr` : 'Any'}
+                {t('marketplace.maxRate')}: {maxRate ? `$${maxRate}/hr` : t('marketplace.any')}
               </label>
               <input
                 type="range" min="10" max="200" step="5"
@@ -415,7 +417,7 @@ const Marketplace = () => {
 
             {/* Specialization */}
             <div>
-              <label className="block text-gray-500 text-xs uppercase tracking-widest mb-2">Specialization</label>
+              <label className="block text-gray-500 text-xs uppercase tracking-widest mb-2">{t('marketplace.specialization')}</label>
               <div className="space-y-1.5">
                 {ALL_SPECIALIZATIONS.map((sp) => (
                   <button
@@ -436,7 +438,7 @@ const Marketplace = () => {
             {/* Toggles */}
             <div className="space-y-3">
               <label className="flex items-center justify-between cursor-pointer group">
-                <span className="text-gray-400 text-sm group-hover:text-white transition-colors">Verified Only</span>
+                <span className="text-gray-400 text-sm group-hover:text-white transition-colors">{t('marketplace.verifiedOnly')}</span>
                 <button
                   id="filter-verified"
                   onClick={() => setShowVerifiedOnly(!showVerifiedOnly)}
@@ -446,7 +448,7 @@ const Marketplace = () => {
                 </button>
               </label>
               <label className="flex items-center justify-between cursor-pointer group">
-                <span className="text-gray-400 text-sm group-hover:text-white transition-colors">Mobile Service</span>
+                <span className="text-gray-400 text-sm group-hover:text-white transition-colors">{t('marketplace.mobileService')}</span>
                 <button
                   id="filter-mobile"
                   onClick={() => setShowMobileOnly(!showMobileOnly)}
@@ -477,8 +479,8 @@ const Marketplace = () => {
                 </button>
 
                 <p className="text-gray-400 text-sm">
-                  <span className="text-white font-bold">{displayed.length}</span> welders found
-                  {usingMock && <span className="ml-2 text-gray-600 text-xs">(demo data)</span>}
+                  <span className="text-white font-bold">{displayed.length}</span> {t('marketplace.weldersFound')}
+                  {usingMock && <span className="ml-2 text-gray-600 text-xs">{t('marketplace.demoData')}</span>}
                 </p>
               </div>
 
@@ -528,13 +530,13 @@ const Marketplace = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
-                <h3 className="text-white font-bold text-lg mb-2">No welders found</h3>
-                <p className="text-gray-500 text-sm max-w-xs">Try adjusting your filters or search terms to find more professionals.</p>
+                <h3 className="text-white font-bold text-lg mb-2">{t('marketplace.noWelders')}</h3>
+                <p className="text-gray-500 text-sm max-w-xs">{t('marketplace.noWeldersDesc')}</p>
                 <button
                   onClick={() => { setSelectedSpec(''); setShowVerifiedOnly(false); setShowMobileOnly(false); setMaxRate(''); setSearch(''); setSearchInput(''); }}
                   className="mt-6 bg-[#FF8C00] text-black font-bold text-sm px-6 py-2.5 rounded-lg hover:bg-[#E67E00] transition-colors"
                 >
-                  Clear All Filters
+                  {t('marketplace.clearAllFilters')}
                 </button>
               </div>
             ) : (
@@ -548,14 +550,14 @@ const Marketplace = () => {
               <div className="mt-16 bg-[#0D0D0D] border border-[#1E1E1E] border-l-4 border-l-[#FF8C00] rounded-lg p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
                 <div className="absolute right-0 top-0 w-64 h-64 bg-[#FF8C00]/5 rounded-full blur-3xl pointer-events-none" />
                 <div className="relative z-10">
-                  <h3 className="text-white font-black text-xl uppercase mb-2">Are you a professional welder?</h3>
-                  <p className="text-gray-400 text-sm max-w-md">Join ProWelders and connect with clients looking for your expertise. Set your rates, showcase your work.</p>
+                  <h3 className="text-white font-black text-xl uppercase mb-2">{t('marketplace.welderCTA')}</h3>
+                  <p className="text-gray-400 text-sm max-w-md">{t('marketplace.welderCTADesc')}</p>
                 </div>
                 <Link
                   to="/register"
                   className="relative z-10 flex-shrink-0 bg-[#FF8C00] hover:bg-white text-black font-black uppercase tracking-widest text-sm px-8 py-3.5 rounded-lg transition-all duration-300"
                 >
-                  Join as a Welder
+                  {t('marketplace.joinAsWelder')}
                 </Link>
               </div>
             )}

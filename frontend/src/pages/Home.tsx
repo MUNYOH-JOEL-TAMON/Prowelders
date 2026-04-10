@@ -1,41 +1,46 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Footer from '../components/common/Footer';
 
-const welders = [
-  {
-    id: 1,
-    name: 'JOHNATHAN DOE',
-    badge: 'TOP RATED',
-    image: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    location: 'New York, NY',
-    experience: '10 Years Exp',
-    rate: '$45/hr'
-  },
-  {
-    id: 2,
-    name: 'MICHAEL SMITH',
-    badge: 'EXPERT',
-    image: 'https://images.unsplash.com/photo-1542282088-fe8426682b8f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    location: 'Chicago, IL',
-    experience: '8 Years Exp',
-    rate: '$35/hr'
-  },
-  {
-    id: 3,
-    name: 'DAVID JOHNSON',
-    badge: 'PRO',
-    image: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    location: 'Houston, TX',
-    experience: '12 Years Exp',
-    rate: '$50/hr'
-  }
-];
-
-const categories = ['All Welders', 'Tig Welders', 'Mig Welders', 'Fabricators'];
-
 const Home = () => {
-  const [activeCategory, setActiveCategory] = useState('All Welders');
+  const { t, i18n } = useTranslation();
+  const categories = [t('home.allWelders'), t('home.tigWelders'), t('home.migWelders'), t('home.fabricators')];
+  const [activeCategory, setActiveCategory] = useState(categories[0]);
+
+  useEffect(() => {
+    setActiveCategory(t('home.allWelders'));
+  }, [i18n.language, t]);
+
+  const welders = [
+    {
+      id: 1,
+      name: 'JOHNATHAN DOE',
+      badge: t('home.topRated'),
+      image: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      location: 'New York, NY',
+      experience: `10 ${t('home.yearsExp')}`,
+      rate: '$45/hr'
+    },
+    {
+      id: 2,
+      name: 'MICHAEL SMITH',
+      badge: t('home.expert'),
+      image: 'https://images.unsplash.com/photo-1542282088-fe8426682b8f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      location: 'Chicago, IL',
+      experience: `8 ${t('home.yearsExp')}`,
+      rate: '$35/hr'
+    },
+    {
+      id: 3,
+      name: 'DAVID JOHNSON',
+      badge: t('home.pro'),
+      image: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+      location: 'Houston, TX',
+      experience: `12 ${t('home.yearsExp')}`,
+      rate: '$50/hr'
+    }
+  ];
 
   return (
     <div className="min-h-screen bg-[#111111] text-white font-sans flex flex-col">
@@ -45,14 +50,13 @@ const Home = () => {
         {/* Header Section */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8">
           <div>
-            <p className="text-[#FF8C00] font-semibold text-sm tracking-wider uppercase mb-2">WORKING FOR BETTER</p>
+            <p className="text-[#FF8C00] font-semibold text-sm tracking-wider uppercase mb-2">{t('home.subtitle')}</p>
             <h1 className="text-5xl md:text-6xl font-extrabold uppercase leading-tight mb-4">
-              PROWELDERS <br/>
-              <span className="text-[#FF8C00]">ENGINEERING</span>
+              {t('home.title_part1')} <br/>
+              <span className="text-[#FF8C00]">{t('home.title_part2')}</span>
             </h1>
             <p className="text-gray-400 max-w-xl text-sm leading-relaxed">
-              Find the top professionals for your welding and fabrication projects.
-              Connect directly with verified experts in TIG, MIG, and advanced metalworking.
+              {t('home.description')}
             </p>
           </div>
           
@@ -60,7 +64,7 @@ const Home = () => {
             <div className="relative group">
               <input 
                 type="text" 
-                placeholder="Search location or skill..." 
+                placeholder={t('home.searchPlaceholder')} 
                 className="bg-[#1A1A1A] text-white border border-[#333] rounded-lg py-3 px-5 pr-12 focus:outline-none focus:border-[#FF8C00] w-full lg:w-80 transition-all"
               />
               <button className="absolute right-3 top-1/2 -translate-y-1/2 bg-[#FF8C00] rounded-md p-2 hover:bg-[#E67E00] transition-colors">
@@ -135,7 +139,7 @@ const Home = () => {
 
                 <div className="mt-6 pt-6 border-t border-[#222]">
                   <Link to={`/welder/${welder.id}`} className="block w-full text-center text-sm font-bold uppercase tracking-widest text-[#FF8C00] hover:text-white transition-colors">
-                    View Profile
+                    {t('home.viewProfile')}
                   </Link>
                 </div>
               </div>
@@ -147,11 +151,11 @@ const Home = () => {
         <div className="mt-16 bg-[#151515] border-l-4 border-[#FF8C00] p-8 md:p-10 rounded-r-lg shadow-xl relative overflow-hidden">
           <div className="absolute opacity-10 right-0 top-0 w-64 h-64 bg-[#FF8C00] rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2"></div>
           <h2 className="text-3xl md:text-4xl font-black uppercase text-white leading-tight max-w-2xl relative z-10">
-            CONNECT WITH THE BEST <span className="text-[#FF8C00]">PROFESSIONALS</span> FOR YOUR PROJECTS
+            {t('home.bannerTitlePart1')} <span className="text-[#FF8C00]">{t('home.bannerTitlePart2')}</span> {t('home.bannerTitlePart3')}
           </h2>
           <div className="mt-6 relative z-10">
             <Link to="/register" className="inline-block bg-white text-black font-bold uppercase px-8 py-3 rounded-sm hover:bg-[#FF8C00] hover:text-white transition-all duration-300">
-              Join Now
+              {t('home.joinNow')}
             </Link>
           </div>
         </div>

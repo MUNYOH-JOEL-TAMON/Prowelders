@@ -1,10 +1,12 @@
 import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from 'react-i18next';
 import Input from '../common/Input';
 import Button from '../common/Button';
 
 const LoginForm = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { login } = useAuth();
   
@@ -22,14 +24,14 @@ const LoginForm = () => {
 
     // Email validation
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('validation.required');
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Invalid email format';
+      newErrors.email = t('validation.emailInvalid');
     }
 
     // Password validation
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('validation.required');
     }
 
     setErrors(newErrors);
@@ -49,7 +51,7 @@ const LoginForm = () => {
 
     try {
       const user = await login(formData);
-      setSuccessMessage('Login successful! Redirecting...');
+      setSuccessMessage(t('auth.loginSuccess'));
       
       // Redirect based on role
       setTimeout(() => {
@@ -73,7 +75,7 @@ const LoginForm = () => {
   return (
     <div className="w-full max-w-md mx-auto text-white">
       <div className="bg-[#1A1A1A] border border-[#2A2A2A] hover:border-[#FF8C00]/30 transition-all duration-300 shadow-2xl rounded-xl p-8">
-        <h2 className="text-3xl font-extrabold uppercase tracking-wide text-center mb-6">Login to <span className="text-[#FF8C00]">ProWelders</span></h2>
+        <h2 className="text-3xl font-extrabold uppercase tracking-wide text-center mb-6">{t('auth.loginTitle')}</h2>
         
         {errors.general && (
           <div className="mb-4 p-3 bg-red-500/10 border border-red-500/50 text-red-400 rounded-lg text-sm font-semibold">
@@ -91,8 +93,8 @@ const LoginForm = () => {
           <Input
             id="email"
             type="email"
-            label="Email Address"
-            placeholder="Enter your email"
+            label={t('auth.email')}
+            placeholder={t('auth.email')}
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             error={errors.email}
@@ -103,8 +105,8 @@ const LoginForm = () => {
           <Input
             id="password"
             type="password"
-            label="Password"
-            placeholder="Enter your password"
+            label={t('auth.password')}
+            placeholder={t('auth.password')}
             value={formData.password}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             error={errors.password}
@@ -118,15 +120,15 @@ const LoginForm = () => {
             className="w-full mt-2 font-bold uppercase tracking-widest bg-[#FF8C00] text-black hover:bg-white"
             isLoading={isLoading}
           >
-            Login Securely
+            {t('auth.loginButton')}
           </Button>
         </form>
 
         <div className="mt-6 text-center pt-6 border-t border-[#2A2A2A]">
           <p className="text-sm text-gray-400 font-medium">
-            Don't have an account?{' '}
+            {t('auth.noAccount')}{' '}
             <a href="/register" className="text-[#FF8C00] hover:text-white transition-colors uppercase tracking-widest text-xs font-bold ml-1">
-              Register here
+              {t('auth.registerHere')}
             </a>
           </p>
         </div>

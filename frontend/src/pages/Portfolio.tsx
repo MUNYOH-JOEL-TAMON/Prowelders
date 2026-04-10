@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { portfolioService, PortfolioItem } from '../services/portfolioService';
+import { useTranslation } from 'react-i18next';
 import Input from '../components/common/Input';
 import Button from '../components/common/Button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faImage, faLink, faSpinner } from '@fortawesome/free-solid-svg-icons';
 
 const Portfolio = () => {
+  const { t } = useTranslation();
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
   
@@ -28,7 +30,7 @@ const Portfolio = () => {
       setItems(data);
     } catch (err) {
       console.error('Failed to load portfolio items', err);
-      setError('Could not load your portfolio. Please try again.');
+      setError(t('portfolio_page.loadError'));
     } finally {
       setLoading(false);
     }
@@ -45,19 +47,19 @@ const Portfolio = () => {
     setMessage('');
 
     if (!title || !description) {
-      setError('Title and description are required.');
+      setError(t('portfolio_page.reqTitleDesc'));
       setSaving(false);
       return;
     }
 
     if (useFile && !imageFile) {
-      setError('Please select an image file to upload.');
+      setError(t('portfolio_page.reqImageFile'));
       setSaving(false);
       return;
     }
 
     if (!useFile && !imageUrl) {
-      setError('Please provide a valid image URL link.');
+      setError(t('portfolio_page.reqImageUrl'));
       setSaving(false);
       return;
     }
@@ -74,7 +76,7 @@ const Portfolio = () => {
 
     try {
       await portfolioService.postPortfolioItem(formData);
-      setMessage('Project posted successfully!');
+      setMessage(t('portfolio_page.postSuccess'));
       
       // Reset form
       setTitle('');
@@ -89,7 +91,7 @@ const Portfolio = () => {
       setTimeout(() => setMessage(''), 3000);
     } catch (err: any) {
       console.error(err);
-      setError(err.response?.data?.message || 'Failed to post project.');
+      setError(err.response?.data?.message || t('portfolio_page.postError'));
     } finally {
       setSaving(false);
     }
@@ -99,7 +101,7 @@ const Portfolio = () => {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center text-[#FF8C00]">
         <FontAwesomeIcon icon={faSpinner} spin className="text-4xl mb-4" />
-        <p className="text-sm font-bold uppercase tracking-widest">Loading Portfolio...</p>
+        <p className="text-sm font-bold uppercase tracking-widest">{t('portfolio_page.loading')}</p>
       </div>
     );
   }
@@ -109,11 +111,11 @@ const Portfolio = () => {
       <div className="max-w-6xl mx-auto px-4 md:px-8 pt-10 space-y-8 animate-fade-in relative">
         
         <div className="mb-8">
-        <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">Portfolio Management</p>
+        <p className="text-[#FF8C00] text-xs uppercase tracking-widest font-semibold mb-1">{t('portfolio_page.management')}</p>
         <h1 className="text-4xl md:text-5xl font-extrabold uppercase leading-tight text-white mb-2">
-          Your Projects
+          {t('portfolio_page.yourProjects')}
         </h1>
-        <p className="text-gray-400 text-sm">Post new projects and manage your public showcases.</p>
+        <p className="text-gray-400 text-sm">{t('portfolio_page.subtitle')}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -123,7 +125,7 @@ const Portfolio = () => {
           <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl overflow-hidden shadow-xl sticky top-8">
             <div className="bg-[#151515] px-6 py-4 border-b border-[#2A2A2A] flex items-center gap-3">
               <FontAwesomeIcon icon={faPlus} className="text-[#FF8C00]" />
-              <h2 className="text-lg font-bold uppercase tracking-wide text-white">Post Project</h2>
+              <h2 className="text-lg font-bold uppercase tracking-wide text-white">{t('portfolio_page.postProject')}</h2>
             </div>
             
             <form onSubmit={handlePost} className="p-6 space-y-5">
@@ -141,7 +143,7 @@ const Portfolio = () => {
               <Input
                 id="title"
                 name="title"
-                label="Project Title"
+                label={t('portfolio_page.projectTitle')}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="bg-[#111] border-[#333] text-white focus:ring-[#FF8C00]"
@@ -150,7 +152,7 @@ const Portfolio = () => {
 
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-1">
-                  Description
+                  {t('portfolio_page.description')}
                 </label>
                 <textarea
                   value={description}
@@ -164,7 +166,7 @@ const Portfolio = () => {
               {/* Image Input Toggle */}
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Project Image
+                  {t('portfolio_page.projectImage')}
                 </label>
                 <div className="flex bg-[#111] border border-[#333] rounded-lg p-1 mb-3">
                   <button
@@ -172,14 +174,14 @@ const Portfolio = () => {
                     onClick={() => setUseFile(true)}
                     className={`flex-1 text-xs font-bold uppercase tracking-wide py-1.5 rounded-md transition-colors ${useFile ? 'bg-[#333] text-white' : 'text-gray-500 hover:text-white'}`}
                   >
-                    <FontAwesomeIcon icon={faImage} className="mr-2" /> Upload
+                    <FontAwesomeIcon icon={faImage} className="mr-2" /> {t('portfolio_page.upload')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setUseFile(false)}
                     className={`flex-1 text-xs font-bold uppercase tracking-wide py-1.5 rounded-md transition-colors ${!useFile ? 'bg-[#333] text-white' : 'text-gray-500 hover:text-white'}`}
                   >
-                    <FontAwesomeIcon icon={faLink} className="mr-2" /> URL Link
+                    <FontAwesomeIcon icon={faLink} className="mr-2" /> {t('portfolio_page.urlLink')}
                   </button>
                 </div>
 
@@ -196,7 +198,7 @@ const Portfolio = () => {
                     <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center">
                       <FontAwesomeIcon icon={faImage} className="text-2xl text-gray-400 mb-2" />
                       <span className="text-[#FF8C00] font-bold text-sm uppercase tracking-wide hover:underline">
-                        Select File
+                        {t('portfolio_page.selectFile')}
                       </span>
                       {imageFile && <span className="text-gray-400 text-xs mt-2 truncate w-full px-4">{imageFile.name}</span>}
                     </label>
@@ -218,7 +220,7 @@ const Portfolio = () => {
                 isLoading={saving}
                 className="w-full bg-[#FF8C00] text-black font-black uppercase tracking-widest text-sm py-3 mt-4 hover:bg-white transition-colors"
               >
-                Post Project
+                {t('portfolio_page.postProject')}
               </Button>
             </form>
           </div>
@@ -229,8 +231,8 @@ const Portfolio = () => {
           {items.length === 0 ? (
             <div className="bg-[#1A1A1A]/50 border border-[#2A2A2A] border-dashed rounded-xl p-12 text-center">
               <FontAwesomeIcon icon={faImage} className="text-4xl text-[#333] mb-4" />
-              <h3 className="text-white font-bold text-lg mb-1">No Projects Posted</h3>
-              <p className="text-gray-500 text-sm">Use the Post Project form to showcase your work!</p>
+              <h3 className="text-white font-bold text-lg mb-1">{t('portfolio_page.noProjects')}</h3>
+              <p className="text-gray-500 text-sm">{t('portfolio_page.noProjectsDesc')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
